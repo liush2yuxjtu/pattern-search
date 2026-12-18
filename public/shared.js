@@ -397,10 +397,407 @@ window.SewProofApp = (() => {
     } catch (_) {}
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountExpiryBanner, { once: true });
-  } else {
+  const HANDOFF_SOURCES = {
+    "atelier-gate": "01 Atelier Gate",
+    "hub": "00 Hub",
+    "et2clo": "03 ET2CLO",
+    "design2clo-pattern": "04 Design2CLO Pattern",
+    "clo-pattern2garment": "05 CLO Pattern2Garment",
+    "design2clo-garment": "06 Design2CLO Garment",
+    "pattern-search": "02 Pattern Search",
+  };
+
+  function buildDownstreamHandoffUrls(spu) {
+    const encoded = encodeURIComponent(String(spu || "").trim());
+    return {
+      bot1: `http://127.0.0.1:8904/?spu=${encoded}&from=pattern-search`,
+      orchestrator: `http://127.0.0.1:8906/?spu=${encoded}&from=pattern-search`,
+    };
+  }
+
+  function buildMcpCallSnippet(toolName, args) {
+    return JSON.stringify(
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: toolName,
+          arguments: args || {},
+        },
+      },
+      null,
+      2
+    );
+  }
+
+  async function copyText(text, successMsg) {
+    const value = String(text || "");
+    if (!value) return false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      if (successMsg) toast(successMsg);
+      return true;
+    } catch (_) {
+      toast("复制失败，请手动复制");
+      return false;
+    }
+  }
+
+  function renderHandoffBanner(containerEl, params) {
+    if (!containerEl || !params) return;
+    const fromRaw = (params.get("from") || "").trim();
+    const qVal = (params.get("q") || "").trim();
+    const spuVal = (params.get("spu") || "").trim();
+    if (!fromRaw && !spuVal) {
+      containerEl.classList.add("hidden");
+      containerEl.innerHTML = "";
+      return;
+    }
+    const sourceLabel = HANDOFF_SOURCES[fromRaw] || fromRaw || "外部应用";
+    const parts = [];
+    if (fromRaw) parts.push(`来自 <strong>${escapeHtml(sourceLabel)}</strong> 的跨应用交接`);
+    if (spuVal) parts.push(`款号 <code>${escapeHtml(spuVal)}</code>`);
+    if (qVal) parts.push(`检索词「${escapeHtml(qVal)}」`);
+    containerEl.innerHTML = `
+      <span class="handoff-banner-dot" aria-hidden="true"></span>
+      <span class="handoff-banner-text">${parts.join(" · ")}</span>
+      <button type="button" class="handoff-banner-close" aria-label="关闭交接提示">×</button>
+    `;
+    const closeBtn = containerEl.querySelector(".handoff-banner-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => containerEl.classList.add("hidden"));
+    }
+    containerEl.classList.remove("hidden");
+  }
+
+  function mountMcpInspector() {
+    const drawer = document.getElementById("at-mcp-drawer");
+    const toggleBtn = document.querySelector("[data-at-mcp-toggle]");
+    const statusPill = document.querySelector("[data-at-webmcp]");
+    if (!drawer || !toggleBtn) return;
+
+    const SAMPLE_ARGS = {
+      pattern_search_list_taxonomy: { axis_id: "t1_neckline", active_only: true },
+      pattern_search_filter_by_craft: { bucket_ids: ["t1_neck_stand", "t1_sleeve_none"], top_k: 6 },
+      pattern_search_by_reference: { spu: "YHZ1502D6ZYW", top_k: 3, exclude_self: true },
+      pattern_search_get_garment: { spu: "YHZ1502D6ZYW" },
+      pattern_search_get_dxf_preview: { spu: "YHZ1502D6ZYW", include_svg: false },
+      pattern_search_export_brief: { spus: ["YHZ1502D6ZYW"], format: "md" },
+    };
+
+    let rpcSeq = 100;
+    let lastOutputText = "";
+
+    drawer.innerHTML = `
+      <div class="at-mcp-inner">
+        <div class="at-mcp-head">
+          <div class="at-mcp-title-wrap">
+            <h2 class="at-mcp-title">MCP &amp; WebMCP 实时检查器</h2>
+            <span class="at-mcp-endpoints">
+              <code>POST /mcp</code> · <a href="/.well-known/mcp.json" target="_blank" rel="noopener">/.well-known/mcp.json</a> · <a href="/health" target="_blank" rel="noopener">/health</a>
+            </span>
+          </div>
+          <button type="button" class="at-mcp-close" data-mcp-close aria-label="关闭检查器">×</button>
+        </div>
+
+        <div class="at-mcp-status-row" data-mcp-status-row>
+          <span class="at-mcp-badge" data-mcp-nav-status>检测 navigator.modelContext 中…</span>
+          <span class="at-mcp-meta" data-mcp-tool-count>工具加载中…</span>
+        </div>
+
+        <div class="at-mcp-grid">
+          <div class="at-mcp-col">
+            <div class="at-mcp-section-title">已注册 WebMCP / MCP 工具</div>
+            <div class="at-mcp-tool-list" data-mcp-tool-list></div>
+          </div>
+
+          <div class="at-mcp-col">
+            <div class="at-mcp-section-title">一键实时调用 /mcp</div>
+            <div class="at-mcp-quick-actions">
+              <button type="button" class="at-mcp-btn primary" data-mcp-action="tools_list">运行 tools/list</button>
+              <button type="button" class="at-mcp-btn" data-mcp-action="sample_taxonomy">试跑 list_taxonomy</button>
+              <button type="button" class="at-mcp-btn" data-mcp-action="sample_craft">试跑 filter_by_craft</button>
+              <button type="button" class="at-mcp-btn" data-mcp-action="sample_garment">试跑 get_garment</button>
+              <button type="button" class="at-mcp-btn" data-mcp-action="check_health">检查 /health</button>
+            </div>
+
+            <div class="at-mcp-runner">
+              <div class="at-mcp-runner-row">
+                <select class="at-mcp-select" data-mcp-tool-select aria-label="选择 MCP 工具"></select>
+                <button type="button" class="at-mcp-btn primary" data-mcp-run-call>执行 tools/call</button>
+                <button type="button" class="at-mcp-btn" data-mcp-copy-curl>复制 curl</button>
+              </div>
+              <textarea class="at-mcp-args" data-mcp-args rows="3" spellcheck="false" aria-label="工具参数 JSON"></textarea>
+            </div>
+
+            <div class="at-mcp-output-head">
+              <span class="at-mcp-output-meta" data-mcp-output-meta>点击上方按钮实时测试 /mcp 或 /health</span>
+              <button type="button" class="at-mcp-btn small" data-mcp-copy-output>复制响应</button>
+            </div>
+            <pre class="at-mcp-output" data-mcp-output>等待执行…</pre>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const navStatusEl = drawer.querySelector("[data-mcp-nav-status]");
+    const toolCountEl = drawer.querySelector("[data-mcp-tool-count]");
+    const toolListEl = drawer.querySelector("[data-mcp-tool-list]");
+    const selectEl = drawer.querySelector("[data-mcp-tool-select]");
+    const argsEl = drawer.querySelector("[data-mcp-args]");
+    const outputMetaEl = drawer.querySelector("[data-mcp-output-meta]");
+    const outputEl = drawer.querySelector("[data-mcp-output]");
+
+    function getCurrentSpu() {
+      const fromUrl = new URLSearchParams(window.location.search).get("spu");
+      if (fromUrl) return fromUrl.trim();
+      const saved = loadResult();
+      const topSpu = saved && saved.top_k && saved.top_k[0] && saved.top_k[0].spu;
+      return topSpu || "YHZ1502D6ZYW";
+    }
+
+    function sampleArgsFor(toolName) {
+      const spu = getCurrentSpu();
+      if (toolName === "pattern_search_get_garment") return { spu };
+      if (toolName === "pattern_search_get_dxf_preview") return { spu, include_svg: false };
+      if (toolName === "pattern_search_by_reference") return { spu, top_k: 3, exclude_self: true };
+      if (toolName === "pattern_search_export_brief") return { spus: [spu], format: "md" };
+      return SAMPLE_ARGS[toolName] || {};
+    }
+
+    function renderToolRegistry() {
+      const bridge = window.patternSearchWebMCP;
+      const tools = bridge && typeof bridge.listTools === "function" ? bridge.listTools() : [];
+      const hasNative = Boolean(typeof navigator !== "undefined" && navigator.modelContext);
+      if (bridge && bridge.registeredWithNavigator) {
+        navStatusEl.dataset.state = "registered";
+        navStatusEl.textContent = "navigator.modelContext · 已原生注册";
+      } else if (tools.length > 0) {
+        navStatusEl.dataset.state = "bridge";
+        navStatusEl.textContent = hasNative ? "WebMCP · HTTP 桥接（回退）" : "navigator.modelContext 未启用 · HTTP 桥接就绪";
+      } else {
+        navStatusEl.dataset.state = "unavailable";
+        navStatusEl.textContent = "WebMCP · 暂未发现工具";
+      }
+
+      const uiCount = tools.filter((t) => t.name.startsWith("pattern_search_ui_")).length;
+      const serverCount = tools.length - uiCount;
+      toolCountEl.textContent = `已注册 ${tools.length} 个工具（服务端 ${serverCount} · 页面 UI ${uiCount}）`;
+
+      toolListEl.innerHTML = "";
+      const serverTools = tools.filter((t) => !t.name.startsWith("pattern_search_ui_"));
+      for (const tool of tools) {
+        const isUi = tool.name.startsWith("pattern_search_ui_");
+        const row = document.createElement("div");
+        row.className = "at-mcp-tool-item";
+        row.innerHTML = `
+          <div class="at-mcp-tool-top">
+            <code class="at-mcp-tool-name">${escapeHtml(tool.name)}</code>
+            <span class="at-mcp-tool-kind ${isUi ? "is-ui" : "is-server"}">${isUi ? "Page WebMCP" : "Server MCP"}</span>
+          </div>
+          <p class="at-mcp-tool-desc">${escapeHtml(tool.description || "")}</p>
+        `;
+        if (!isUi) {
+          const fillBtn = document.createElement("button");
+          fillBtn.type = "button";
+          fillBtn.className = "at-mcp-btn small";
+          fillBtn.textContent = "填入参数";
+          fillBtn.addEventListener("click", () => {
+            selectEl.value = tool.name;
+            argsEl.value = JSON.stringify(sampleArgsFor(tool.name), null, 2);
+            toast(`已加载 ${tool.name} 示例参数`);
+          });
+          row.querySelector(".at-mcp-tool-top").appendChild(fillBtn);
+        }
+        toolListEl.appendChild(row);
+      }
+
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = "";
+      const optionsSource = serverTools.length ? serverTools : Object.keys(SAMPLE_ARGS).map((name) => ({ name }));
+      for (const tool of optionsSource) {
+        const opt = document.createElement("option");
+        opt.value = tool.name;
+        opt.textContent = tool.name;
+        selectEl.appendChild(opt);
+      }
+      if (prevSelected && optionsSource.some((t) => t.name === prevSelected)) {
+        selectEl.value = prevSelected;
+      } else if (optionsSource.length) {
+        selectEl.value = optionsSource[0].name;
+      }
+      if (!argsEl.value.trim()) {
+        argsEl.value = JSON.stringify(sampleArgsFor(selectEl.value), null, 2);
+      }
+    }
+
+    async function runRpc(method, params) {
+      const started = performance.now();
+      outputMetaEl.textContent = `正在请求 POST /mcp (${method})…`;
+      outputEl.textContent = "请求中…";
+      try {
+        const resp = await fetch("/mcp", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, text/event-stream",
+          },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: ++rpcSeq,
+            method,
+            params: params || {},
+          }),
+        });
+        const elapsedMs = Math.round(performance.now() - started);
+        const data = await resp.json();
+        const proto = resp.headers.get("MCP-Protocol-Version") || "";
+        const sid = resp.headers.get("Mcp-Session-Id") || "";
+        lastOutputText = JSON.stringify(data, null, 2);
+        outputEl.textContent = lastOutputText;
+        outputMetaEl.textContent = `HTTP ${resp.status} · ${elapsedMs} ms${proto ? ` · ${proto}` : ""}${sid ? ` · session ${sid.slice(0, 8)}` : ""}`;
+      } catch (err) {
+        lastOutputText = String((err && err.message) || err);
+        outputEl.textContent = lastOutputText;
+        outputMetaEl.textContent = "请求失败";
+      }
+    }
+
+    async function runHealthCheck() {
+      const started = performance.now();
+      outputMetaEl.textContent = "正在请求 GET /health…";
+      outputEl.textContent = "请求中…";
+      try {
+        const resp = await fetch("/health", { cache: "no-store" });
+        const elapsedMs = Math.round(performance.now() - started);
+        const data = await resp.json();
+        lastOutputText = JSON.stringify(data, null, 2);
+        outputEl.textContent = lastOutputText;
+        outputMetaEl.textContent = `HTTP ${resp.status} · ${elapsedMs} ms · GET /health`;
+      } catch (err) {
+        lastOutputText = String((err && err.message) || err);
+        outputEl.textContent = lastOutputText;
+        outputMetaEl.textContent = "健康检查失败";
+      }
+    }
+
+    function setOpen(open) {
+      drawer.hidden = !open;
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        renderToolRegistry();
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => setOpen(drawer.hidden));
+    if (statusPill) {
+      statusPill.style.cursor = "pointer";
+      statusPill.title = "点击打开 MCP & WebMCP 实时检查器";
+      statusPill.addEventListener("click", () => setOpen(drawer.hidden));
+    }
+    drawer.querySelector("[data-mcp-close]").addEventListener("click", () => {
+      setOpen(false);
+      toggleBtn.focus();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !drawer.hidden) {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+
+    selectEl.addEventListener("change", () => {
+      argsEl.value = JSON.stringify(sampleArgsFor(selectEl.value), null, 2);
+    });
+
+    drawer.querySelector("[data-mcp-action='tools_list']").addEventListener("click", () => {
+      runRpc("tools/list", {});
+    });
+    drawer.querySelector("[data-mcp-action='sample_taxonomy']").addEventListener("click", () => {
+      const args = sampleArgsFor("pattern_search_list_taxonomy");
+      selectEl.value = "pattern_search_list_taxonomy";
+      argsEl.value = JSON.stringify(args, null, 2);
+      runRpc("tools/call", { name: "pattern_search_list_taxonomy", arguments: args });
+    });
+    drawer.querySelector("[data-mcp-action='sample_craft']").addEventListener("click", () => {
+      const args = sampleArgsFor("pattern_search_filter_by_craft");
+      selectEl.value = "pattern_search_filter_by_craft";
+      argsEl.value = JSON.stringify(args, null, 2);
+      runRpc("tools/call", { name: "pattern_search_filter_by_craft", arguments: args });
+    });
+    drawer.querySelector("[data-mcp-action='sample_garment']").addEventListener("click", () => {
+      const args = sampleArgsFor("pattern_search_get_garment");
+      selectEl.value = "pattern_search_get_garment";
+      argsEl.value = JSON.stringify(args, null, 2);
+      runRpc("tools/call", { name: "pattern_search_get_garment", arguments: args });
+    });
+    drawer.querySelector("[data-mcp-action='check_health']").addEventListener("click", runHealthCheck);
+
+    drawer.querySelector("[data-mcp-run-call]").addEventListener("click", () => {
+      const toolName = selectEl.value;
+      let parsedArgs = {};
+      try {
+        parsedArgs = argsEl.value.trim() ? JSON.parse(argsEl.value) : {};
+      } catch (_) {
+        toast("参数 JSON 格式有误，请检查后再运行");
+        return;
+      }
+      runRpc("tools/call", { name: toolName, arguments: parsedArgs });
+    });
+
+    drawer.querySelector("[data-mcp-copy-curl]").addEventListener("click", () => {
+      const toolName = selectEl.value;
+      let parsedArgs = {};
+      try {
+        parsedArgs = argsEl.value.trim() ? JSON.parse(argsEl.value) : {};
+      } catch (_) {
+        toast("参数 JSON 格式有误，无法生成 curl");
+        return;
+      }
+      const payload = JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: toolName, arguments: parsedArgs },
+      });
+      const cmd = `curl -sS -X POST ${window.location.origin}/mcp -H 'Content-Type: application/json' -d '${payload.replace(/'/g, "'\\''")}'`;
+      copyText(cmd, "已复制 MCP curl 命令");
+    });
+
+    drawer.querySelector("[data-mcp-copy-output]").addEventListener("click", () => {
+      if (!lastOutputText) {
+        toast("暂无响应可复制");
+        return;
+      }
+      copyText(lastOutputText, "已复制 MCP 响应 JSON");
+    });
+
+    document.addEventListener("patternsearch:webmcp-ready", renderToolRegistry);
+    renderToolRegistry();
+  }
+
+  function bootSharedWidgets() {
     mountExpiryBanner();
+    mountMcpInspector();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootSharedWidgets, { once: true });
+  } else {
+    bootSharedWidgets();
   }
 
   return {
@@ -418,5 +815,9 @@ window.SewProofApp = (() => {
     sampleDisplayLabel,
     factoryViews,
     mountFilmstripGlide,
+    buildDownstreamHandoffUrls,
+    buildMcpCallSnippet,
+    copyText,
+    renderHandoffBanner,
   };
 })();

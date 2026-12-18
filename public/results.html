@@ -14,13 +14,34 @@
     <a class="at-studio-brand" href="/">
       <span>Atelier Suite</span><span class="at-studio-id">02 · pattern-search</span>
     </a>
+    <nav class="at-suite-nav" aria-label="Atelier Suite 跨应用导航">
+      <a class="at-suite-link" href="http://127.0.0.1:8900">00 Hub</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8901">01 Atelier Gate</a>
+      <a class="at-suite-link is-active" href="http://127.0.0.1:8902" aria-current="page">02 Pattern Search</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8903">03 ET2CLO</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8904">04 Design2CLO Pattern</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8905">05 CLO Pattern2Garment</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8906">06 Design2CLO Garment</a>
+    </nav>
     <div class="at-studio-controls">
       <span>Human · HTTP</span>
       <span class="at-studio-webmcp" role="status" data-at-webmcp>WebMCP</span>
+      <button class="at-mcp-toggle" type="button" aria-expanded="false" aria-controls="at-mcp-drawer" data-at-mcp-toggle>MCP 检查器</button>
       <button class="at-theme-toggle" type="button" aria-pressed="false" data-at-theme-toggle hidden>深色模式</button>
     </div>
   </header>
+  <section class="at-mcp-drawer" id="at-mcp-drawer" aria-label="MCP 与 WebMCP 实时检查器" hidden></section>
   <header class="results-header">
+    <div class="handoff-banner hidden" id="handoff-banner" role="status"></div>
+    <div class="quick-presets results-presets" id="quick-presets" role="group" aria-label="一键快捷筛选预设">
+      <span class="quick-presets-label">快捷预设</span>
+      <button type="button" class="quick-preset-chip" data-preset="stand_sleeveless" data-buckets="t1_neck_stand,t1_sleeve_none">半高领 · 无袖打底</button>
+      <button type="button" class="quick-preset-chip" data-preset="crew_tops" data-buckets="t1_neck_crew">圆领上衣</button>
+      <button type="button" class="quick-preset-chip" data-preset="shaped_long_sleeve" data-buckets="t1_sleeve_wrist_shaped">造型长袖 · 设计款</button>
+      <button type="button" class="quick-preset-chip" data-preset="stretch_knit" data-buckets="exp_fit_neg_stretch,exp_mat_knit">负松量弹力针织</button>
+      <button type="button" class="quick-preset-chip" data-preset="clo3d_collar_pitfall" data-buckets="t2_err_collar_placket">CLO3D 领襟配版避坑</button>
+      <button type="button" class="quick-preset-chip" data-preset="cutout_design" data-buckets="t1_m_cutout">露肩挖空设计</button>
+    </div>
     <div class="results-bar-row">
       <a href="/" class="wordmark" aria-label="返回首页">
         <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
@@ -108,8 +129,10 @@
       </div>
       <div class="panel-stage" id="panel-stage"></div>
       <div class="panel-body">
+        <div class="panel-spu-row" id="panel-spu-row"></div>
         <div class="panel-tags" id="panel-tags"></div>
         <div class="panel-actions" id="panel-actions"></div>
+        <div class="panel-handoff" id="panel-handoff"></div>
       </div>
     </aside>
   </main>

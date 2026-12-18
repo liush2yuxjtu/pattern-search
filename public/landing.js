@@ -18,6 +18,21 @@
   const btnVisual = document.getElementById("btn-visual");
   const ribbon = document.getElementById("landing-ribbon");
   const samplesBox = document.getElementById("lens-samples");
+  const handoffBanner = document.getElementById("handoff-banner");
+  const quickPresetsBox = document.getElementById("quick-presets");
+
+  // Handle cross-app query params (?q=...&spu=...&from=...&bucket=...) on landing page.
+  const incomingParams = new URLSearchParams(window.location.search);
+  const incomingQ = (incomingParams.get("q") || "").trim();
+  const incomingSpu = (incomingParams.get("spu") || "").trim();
+  const incomingBuckets = incomingParams.getAll("bucket").filter(Boolean);
+  const incomingNoAuto = incomingParams.get("noauto") === "1";
+  if (incomingQ) textInput.value = incomingQ;
+  App.renderHandoffBanner(handoffBanner, incomingParams);
+  if (!incomingNoAuto && (incomingSpu || incomingQ || incomingBuckets.length)) {
+    window.location.replace(`/static/results.html${window.location.search}`);
+    return;
+  }
 
   function setUploaded(dataUrl, name) {
     state.uploadedBase64 = dataUrl;
@@ -103,9 +118,31 @@
     }
   });
 
+  function hydrateQuickPresets(presets) {
+    if (!quickPresetsBox || !Array.isArray(presets) || !presets.length) return;
+    const label = document.createElement("span");
+    label.className = "quick-presets-label";
+    label.textContent = "快捷预设";
+    const nodes = [label];
+    for (const preset of presets) {
+      const a = document.createElement("a");
+      a.className = "quick-preset-chip";
+      a.dataset.preset = preset.id;
+      a.dataset.buckets = (preset.buckets || []).join(",");
+      a.title = preset.hint || preset.label;
+      const query = (preset.buckets || []).map((b) => `bucket=${encodeURIComponent(b)}`).join("&");
+      a.href = `/static/results.html?${query}`;
+      a.innerHTML = `<span>${App.escapeHtml(preset.label)}</span>` +
+        `<span class="quick-preset-count">${Number(preset.matched_count || 0)}</span>`;
+      nodes.push(a);
+    }
+    quickPresetsBox.replaceChildren(...nodes);
+  }
+
   async function loadSamples() {
     try {
       const data = await App.fetchBootstrap();
+      hydrateQuickPresets(data.quick_presets);
       FeatureTags.renderSourceBrowser(ribbon, {
         axes: data.feature_axes,
         sourcePillars: data.source_pillars || {},

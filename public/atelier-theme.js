@@ -16,7 +16,12 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const toggle = document.querySelector("[data-at-theme-toggle]");
-    const syncToggle = () => toggle.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+    if (!toggle) return;
+    const syncToggle = () => {
+      const isDark = root.dataset.theme === "dark";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.textContent = isDark ? "浅色模式" : "深色模式";
+    };
     syncToggle();
     toggle.hidden = false;
     toggle.addEventListener("click", () => {
@@ -32,8 +37,9 @@
 
   document.addEventListener("patternsearch:webmcp-ready", () => {
     const status = document.querySelector("[data-at-webmcp]");
+    if (!status) return;
     const bridge = window.patternSearchWebMCP;
-    const hasServerTools = bridge.listTools().some((tool) => tool.name === "pattern_search_list_taxonomy");
+    const hasServerTools = Boolean(bridge && bridge.listTools().some((tool) => tool.name === "pattern_search_list_taxonomy"));
     if (!hasServerTools) {
       status.dataset.state = "unavailable";
       status.textContent = "WebMCP · 工具不可用";

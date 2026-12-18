@@ -14,12 +14,23 @@
     <a class="at-studio-brand" href="/">
       <span>Atelier Suite</span><span class="at-studio-id">02 · pattern-search</span>
     </a>
+    <nav class="at-suite-nav" aria-label="Atelier Suite 跨应用导航">
+      <a class="at-suite-link" href="http://127.0.0.1:8900">00 Hub</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8901">01 Atelier Gate</a>
+      <a class="at-suite-link is-active" href="http://127.0.0.1:8902" aria-current="page">02 Pattern Search</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8903">03 ET2CLO</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8904">04 Design2CLO Pattern</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8905">05 CLO Pattern2Garment</a>
+      <a class="at-suite-link" href="http://127.0.0.1:8906">06 Design2CLO Garment</a>
+    </nav>
     <div class="at-studio-controls">
       <span>Human · HTTP</span>
       <span class="at-studio-webmcp" role="status" data-at-webmcp>WebMCP</span>
+      <button class="at-mcp-toggle" type="button" aria-expanded="false" aria-controls="at-mcp-drawer" data-at-mcp-toggle>MCP 检查器</button>
       <button class="at-theme-toggle" type="button" aria-pressed="false" data-at-theme-toggle hidden>深色模式</button>
     </div>
   </header>
+  <section class="at-mcp-drawer" id="at-mcp-drawer" aria-label="MCP 与 WebMCP 实时检查器" hidden></section>
   <header class="results-header" style="padding-bottom: 12px;">
     <div class="results-bar-row">
       <a href="/" class="wordmark" aria-label="返回首页">
@@ -33,6 +44,7 @@
   </header>
 
   <main class="detail-shell">
+    <div class="handoff-banner hidden" id="handoff-banner" role="status"></div>
     <div class="detail-heading">
       <h1 class="detail-spu" id="detail-spu">纸样详情</h1>
       <p class="detail-sub" id="detail-sub" role="status">正在读取纸样…</p>
@@ -45,6 +57,11 @@
         <div>
           <div class="rail-block-title">版型文件下载</div>
           <div class="detail-dl-grid" id="detail-downloads"></div>
+        </div>
+
+        <div id="detail-handoff-wrap" class="hidden">
+          <div class="rail-block-title">下游交接与 Agent 工具</div>
+          <div class="detail-handoff-grid" id="detail-handoff"></div>
         </div>
 
         <div id="detail-deltas-wrap" class="hidden">

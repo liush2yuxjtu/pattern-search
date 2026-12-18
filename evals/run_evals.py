@@ -141,8 +141,16 @@ def get_json(request, path, payload=None, **kwargs):
 
 
 def check_health(request):
-    body, _ = request("/health", mime="text/plain")
-    require(body == b"ok", "/health did not return ok")
+    body, headers = request("/health", mime="application/json")
+    require(headers.get("X-Content-Type-Options") == "nosniff", "/health missing nosniff")
+    data = json.loads(body)
+    require(data.get("ok") is True, "/health did not return ok=true")
+    require(data.get("service") == "pattern-search", f"/health unexpected service: {data.get('service')}")
+    require(isinstance(data.get("version"), str) and bool(data["version"]), "/health missing version")
+    require(isinstance(data.get("tools"), list) and CORE_TOOLS <= set(data["tools"]), "/health missing tools")
+    require(data.get("mcp_endpoint") == "/mcp", f"/health unexpected mcp_endpoint: {data.get('mcp_endpoint')}")
+    require(isinstance(data.get("uptime_s"), (int, float)) and data["uptime_s"] >= 0, "/health invalid uptime_s")
+    return data
 
 
 @contextmanager
@@ -503,6 +511,127 @@ def check_data_parity(http_taxonomy, stdio_taxonomy, bootstrap, http_craft, stdi
             "human and MCP craft matches differ")
 
 
+def check_cross_app_nav(request):
+    expected_links = (
+        ("http://127.0.0.1:8900", "00 Hub"),
+        ("http://127.0.0.1:8901", "01 Atelier Gate"),
+        ("http://127.0.0.1:8902", "02 Pattern Search"),
+        ("http://127.0.0.1:8903", "03 ET2CLO"),
+        ("http://127.0.0.1:8904", "04 Design2CLO Pattern"),
+        ("http://127.0.0.1:8905", "05 CLO Pattern2Garment"),
+        ("http://127.0.0.1:8906", "06 Design2CLO Garment"),
+    )
+    for path in ("/", "/results.html", f"/garment.html?spu={SPU}"):
+        body, headers = request(path, mime="text/html")
+        require(headers.get("X-Content-Type-Options") == "nosniff", f"{path}: missing nosniff")
+        html = body.decode("utf-8")
+        require("at-suite-nav" in html, f"{path}: missing cross-app Atelier nav bar")
+        for url, label in expected_links:
+            require(url in html and label in html, f"{path}: missing nav link {label} ({url})")
+        require('href="http://127.0.0.1:8902" aria-current="page"' in html,
+                f"{path}: 02 Pattern Search link is not marked active")
+        assets = PageAssets(html)
+        for asset_url in (*assets.styles, *(s for s in assets.scripts if s)):
+            require(not asset_url.startswith(("http://", "https://", "//")),
+                    f"{path}: external CDN asset detected: {asset_url}")
+
+
+def check_quick_presets(request, bootstrap):
+    require(bootstrap and isinstance(bootstrap.get("quick_presets"), list), "bootstrap missing quick_presets")
+    presets = bootstrap["quick_presets"]
+    require(len(presets) >= 3, f"expected at least 3 quick presets, got {len(presets)}")
+    for path in ("/", "/results.html"):
+        body, _ = request(path, mime="text/html")
+        html = body.decode("utf-8")
+        require('id="quick-presets"' in html, f"{path}: missing #quick-presets container")
+        require(html.count("data-preset=") >= 3, f"{path}: fewer than 3 preset chips in HTML")
+    for preset in presets:
+        buckets = preset.get("buckets") or []
+        require(buckets, f"preset {preset.get('id')} has no buckets")
+        focus = {f"bucket:{b}": True for b in buckets}
+        res = get_json(request, "/api/search-by-feature", {"focus_features": focus, "top_k": 12})
+        require(res["total_calls"] == 0, f"preset {preset['id']} made LLM calls")
+        require(res["matched_count"] >= 1 and len(res["top_k"]) >= 1,
+                f"preset {preset['id']} returned 0 hits")
+        require(res["matched_count"] == preset["matched_count"],
+                f"preset {preset['id']} count mismatch: {res['matched_count']} vs {preset['matched_count']}")
+
+
+def check_downstream_handoffs(request):
+    shared_js = request("/static/shared.js", mime="javascript")[0].decode("utf-8")
+    results_js = request("/static/results.js", mime="javascript")[0].decode("utf-8")
+    garment_js = request("/static/garment.js", mime="javascript")[0].decode("utf-8")
+    landing_js = request("/static/landing.js", mime="javascript")[0].decode("utf-8")
+    require("http://127.0.0.1:8904/?spu=" in shared_js and "from=pattern-search" in shared_js,
+            "shared.js missing Bot 1 (:8904) handoff URL")
+    require("http://127.0.0.1:8906/?spu=" in shared_js and "from=pattern-search" in shared_js,
+            "shared.js missing 6-stage (:8906) handoff URL")
+    for name, src in (("results.js", results_js), ("garment.js", garment_js)):
+        for marker in ("送往 Bot 1 2D 打版 (:8904)", "送往六阶段编排 (:8906)", "复制 SPU", "复制 MCP 调用"):
+            require(marker in src, f"{name}: missing downstream handoff/copy button '{marker}'")
+    for param_check in ('params.get("q")', 'params.get("spu")', 'params.get("from")'):
+        require(param_check in results_js or param_check in shared_js,
+                f"missing URL query param support for {param_check}")
+    require('incomingParams.get("q")' in landing_js and 'incomingParams.get("spu")' in landing_js,
+            "landing.js missing ?q/?spu handoff forwarding")
+    results_html = request("/results.html", mime="text/html")[0].decode("utf-8")
+    garment_html = request(f"/garment.html?spu={SPU}", mime="text/html")[0].decode("utf-8")
+    require('id="panel-handoff"' in results_html and 'id="handoff-banner"' in results_html,
+            "results.html missing handoff containers")
+    require('id="detail-handoff"' in garment_html and 'id="handoff-banner"' in garment_html,
+            "garment.html missing handoff containers")
+
+
+def check_mcp_inspector(request):
+    for path in ("/", "/results.html", f"/garment.html?spu={SPU}"):
+        html = request(path, mime="text/html")[0].decode("utf-8")
+        require("data-at-mcp-toggle" in html and 'id="at-mcp-drawer"' in html,
+                f"{path}: missing MCP inspector drawer trigger or container")
+    shared_js = request("/static/shared.js", mime="javascript")[0].decode("utf-8")
+    for marker in ("mountMcpInspector", "navigator.modelContext", "tools/list", "tools/call", "/health"):
+        require(marker in shared_js, f"shared.js missing MCP inspector marker: {marker}")
+    _, headers = request("/mcp", rpc_message(99, "tools/list"), mime="application/json",
+                         headers={"Accept": "application/json, text/event-stream"})
+    require(headers.get("X-Content-Type-Options") == "nosniff", "/mcp missing nosniff")
+
+
+def check_ephemeral_port_zero(python, work):
+    log = work / "port0_server.log"
+    env = offline_env(work, 0)
+    with log.open("wb") as log_file:
+        proc = subprocess.Popen([*python, "server.py", "--host", HOST, "--port", "0"],
+                                cwd=ROOT, env=env, stdout=log_file, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, start_new_session=True)
+    bound_port = None
+    try:
+        deadline = time.monotonic() + 12
+        pattern = re.compile(rf"listening on http://{re.escape(HOST)}:(\d+)")
+        while proc.poll() is None and time.monotonic() < deadline:
+            m = pattern.search(log.read_text(encoding="utf-8", errors="replace"))
+            if m:
+                bound_port = int(m.group(1))
+                break
+            time.sleep(0.05)
+        require(bound_port is not None and bound_port > 0, "server --port 0 did not report a bound ephemeral port")
+        req = partial(fetch, bound_port)
+        check_health(req)
+        req("/", mime="text/html")
+        check_craft(get_json(req, "/api/search-by-feature", {"focus_features": FOCUS}))
+        mcp_reply = get_json(req, "/mcp", rpc_message(1, "tools/list"),
+                             headers={"Accept": "application/json, text/event-stream"})
+        check_tools(rpc_result(mcp_reply, 1))
+    finally:
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGINT)
+            try:
+                proc.wait(timeout=4)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+                raise RuntimeError("port 0 server did not shut down after SIGINT")
+    require(proc.returncode == 0, f"port 0 server exited with status {proc.returncode}")
+
+
 def run_http(ev, port, stdio):
     request = partial(fetch, port)
     ev.run("human.GET /health", check_health, request)
@@ -519,6 +648,10 @@ def run_http(ev, port, stdio):
     ev.run("human.garment photos, grainline SVG, factory DXF", check_factory_views, request)
     ev.run("human.POST /api/handoff Markdown and JSON", check_human_handoff, request, craft)
     ev.run("human.unknown SPU returns 404 and service recovers", check_bad_garment, request)
+    ev.run("human.cross-app Atelier nav bar and zero external CDNs", check_cross_app_nav, request)
+    ev.run("human.quick search presets return real SPU hits", check_quick_presets, request, bootstrap)
+    ev.run("human.downstream handoff links and copy controls", check_downstream_handoffs, request)
+    ev.run("human.MCP & WebMCP live inspector drawer", check_mcp_inspector, request)
 
     discovered = ev.run("http-mcp.GET /.well-known/mcp.json", check_discovery, request, port)
     headers = ev.run("http-mcp.initialize and notification", http_session, request)
@@ -569,6 +702,7 @@ def main():
                 ev.record("server.lifecycle", "FAIL", str(exc))
             except KeyboardInterrupt:
                 ev.record("server.lifecycle", "FAIL", "interrupted")
+            ev.run("server.ephemeral --port 0 live check", check_ephemeral_port_zero, python, work)
 
         passed = sum(check["status"] == "PASS" for check in ev.checks)
         total = len(ev.checks)

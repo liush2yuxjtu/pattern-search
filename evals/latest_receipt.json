@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "total": 43,
-  "passed": 43,
+  "total": 48,
+  "passed": 48,
   "failed": 0,
   "python": "3.12.16",
   "scope": "bundled corpus, loopback HTTP and stdio, Node DOM/WebMCP shims",
@@ -139,6 +139,22 @@
       "status": "PASS"
     },
     {
+      "name": "human.cross-app Atelier nav bar and zero external CDNs",
+      "status": "PASS"
+    },
+    {
+      "name": "human.quick search presets return real SPU hits",
+      "status": "PASS"
+    },
+    {
+      "name": "human.downstream handoff links and copy controls",
+      "status": "PASS"
+    },
+    {
+      "name": "human.MCP & WebMCP live inspector drawer",
+      "status": "PASS"
+    },
+    {
       "name": "http-mcp.GET /.well-known/mcp.json",
       "status": "PASS"
     },
@@ -176,6 +192,10 @@
     },
     {
       "name": "server.clean shutdown",
+      "status": "PASS"
+    },
+    {
+      "name": "server.ephemeral --port 0 live check",
       "status": "PASS"
     }
   ]
