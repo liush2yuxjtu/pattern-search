@@ -595,6 +595,19 @@ def check_mcp_inspector(request):
     require(headers.get("X-Content-Type-Options") == "nosniff", "/mcp missing nosniff")
 
 
+def check_mockup(request):
+    body, headers = request("/mockup", mime="text/html")
+    require(headers.get("X-Content-Type-Options") == "nosniff", "/mockup missing nosniff")
+    html = body.decode("utf-8")
+    require(body == (ROOT / "public/design-mockup.html").read_bytes(), "/mockup differs from public/design-mockup.html")
+    for marker in ("data-mockup-artboard", "at-studio-bar", "at-suite-nav", "lookbook-grid", "/api/photo/", "/api/dxf-svg/"):
+        require(marker in html, f"/mockup missing marker: {marker}")
+    assets = PageAssets(html)
+    for asset_url in (*assets.styles, *(s for s in assets.scripts if s)):
+        require(not asset_url.startswith(("http://", "https://", "//")),
+                f"/mockup: external CDN asset detected: {asset_url}")
+
+
 def check_ephemeral_port_zero(python, work):
     log = work / "port0_server.log"
     env = offline_env(work, 0)
@@ -652,6 +665,7 @@ def run_http(ev, port, stdio):
     ev.run("human.quick search presets return real SPU hits", check_quick_presets, request, bootstrap)
     ev.run("human.downstream handoff links and copy controls", check_downstream_handoffs, request)
     ev.run("human.MCP & WebMCP live inspector drawer", check_mcp_inspector, request)
+    ev.run("human.GET /mockup standalone design artboard", check_mockup, request)
 
     discovered = ev.run("http-mcp.GET /.well-known/mcp.json", check_discovery, request, port)
     headers = ev.run("http-mcp.initialize and notification", http_session, request)

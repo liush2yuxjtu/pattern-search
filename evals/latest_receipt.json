@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "total": 48,
-  "passed": 48,
+  "total": 49,
+  "passed": 49,
   "failed": 0,
   "python": "3.12.16",
   "scope": "bundled corpus, loopback HTTP and stdio, Node DOM/WebMCP shims",
@@ -152,6 +152,10 @@
     },
     {
       "name": "human.MCP & WebMCP live inspector drawer",
+      "status": "PASS"
+    },
+    {
+      "name": "human.GET /mockup standalone design artboard",
       "status": "PASS"
     },
     {

@@ -504,14 +504,38 @@
     panelTags.textContent = (hit.tags || []).join(" · ") + (hit.block_count ? ` · ${hit.block_count} 片裁片` : "");
 
     const views = App.factoryViews(hit);
-    const initIdx = Math.max(0, views.findIndex((v) => v.key === state.activeView));
-    App.mountFilmstripGlide(panelStage, views, {
-      initialIndex: initIdx,
-      slideWidthRatio: 0.76,
-      gap: 12,
-      resetOnLeave: false,
-      wheel: true,
-    });
+    const designView = views.find((v) => v.key === "design");
+    const finishedView = views.find((v) => v.key === "finished");
+    const dxfView = views.find((v) => v.key === "dxf");
+    if (designView && finishedView && dxfView) {
+      panelStage.classList.remove("film-host");
+      const ordered =
+        state.activeView === "finished"
+          ? [finishedView, designView, dxfView]
+          : state.activeView === "dxf"
+            ? [dxfView, designView, finishedView]
+            : [designView, finishedView, dxfView];
+      panelStage.innerHTML = `
+        <div class="panel-triptych">
+          ${ordered.map((v, idx) => `
+            <a class="panel-triptych-cell ${idx === 0 ? "is-main" : ""} ${v.key === "dxf" ? "is-dxf is-contain" : v.contain ? "is-contain" : ""}"
+               href="${v.url}" target="_blank" rel="noopener" title="${App.escapeHtml(v.label)}">
+              <img src="${v.url}" alt="${App.escapeHtml(v.label)}" decoding="async" />
+              <span class="panel-triptych-cap">${App.escapeHtml(v.label)}</span>
+            </a>
+          `).join("")}
+        </div>
+      `;
+    } else {
+      const initIdx = Math.max(0, views.findIndex((v) => v.key === state.activeView));
+      App.mountFilmstripGlide(panelStage, views, {
+        initialIndex: initIdx,
+        slideWidthRatio: 0.76,
+        gap: 12,
+        resetOnLeave: false,
+        wheel: true,
+      });
+    }
 
     panelActions.innerHTML = "";
     const detailLink = document.createElement("a");
@@ -520,15 +544,14 @@
     detailLink.textContent = "查看详情 ↗";
     panelActions.appendChild(detailLink);
 
-    if (hit.urls.dl_factory_dxf) panelActions.appendChild(makePanelDl("下载工厂 DXF", hit.urls.dl_factory_dxf));
+    if (hit.urls.dl_factory_dxf) panelActions.appendChild(makePanelDl("下载 DXF", hit.urls.dl_factory_dxf));
 
     if (panelHandoff) {
       const handoff = App.buildDownstreamHandoffUrls(hit.spu);
       panelHandoff.innerHTML = `
-        <div class="panel-handoff-label">送往下游工站</div>
         <div class="panel-handoff-links">
-          <a class="p-action handoff" href="${handoff.bot1}" target="_blank" rel="noopener">送往 Bot 1 2D 打版 (:8904)</a>
-          <a class="p-action handoff" href="${handoff.orchestrator}" target="_blank" rel="noopener">送往六阶段编排 (:8906)</a>
+          <a class="p-action handoff" href="${handoff.bot1}" target="_blank" rel="noopener" title="送往 Bot 1 2D 打版 (:8904)" aria-label="送往 Bot 1 2D 打版 (:8904)">→ 04 2D版</a>
+          <a class="p-action handoff-accent" href="${handoff.orchestrator}" target="_blank" rel="noopener" title="送往六阶段编排 (:8906)" aria-label="送往六阶段编排 (:8906)">→ 06 总控</a>
         </div>
       `;
     }

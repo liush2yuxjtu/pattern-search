@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Design Mockup · 02 纸样搜 · Big Visuals · Few Words</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-subtle: #f1efe9;
+      --ink: #111214;
+      --ink-muted: #65676e;
+      --border: #e5e2d9;
+      --border-strong: #cfcbb9;
+      --accent: #d9381e;
+      --action: #1a73e8;
+      --action-soft: rgba(26, 115, 232, 0.1);
+      --pass: #0f7b4f;
+      --pass-soft: rgba(15, 123, 79, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-pill: 0 1px 2px rgba(17, 18, 20, 0.04), 0 6px 20px -10px rgba(17, 18, 20, 0.14);
+      --shadow-card: 0 12px 28px -16px rgba(17, 18, 20, 0.28);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-subtle: #1c1f26;
+      --ink: #f5f5f2;
+      --ink-muted: #9a9da6;
+      --border: #252830;
+      --border-strong: #373b46;
+      --accent: #f0563c;
+      --action: #5b9bff;
+      --action-soft: rgba(91, 155, 255, 0.15);
+      --pass: #34d399;
+      --pass-soft: rgba(52, 211, 153, 0.14);
+      --shadow-pill: 0 2px 14px rgba(0, 0, 0, 0.4);
+      --shadow-card: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    /* ===== 44px Single-Line Top Rail ===== */
+    .at-studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 44px;
+      min-height: 44px;
+      max-height: 44px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: color-mix(in srgb, var(--bg) 88%, var(--surface));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .at-rail-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .at-studio-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .at-brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .at-rail-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .at-suite-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .at-suite-nav::-webkit-scrollbar { display: none; }
+
+    .at-suite-link {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .at-suite-link:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .at-suite-link.is-active {
+      background: var(--action-soft);
+      color: var(--action);
+      font-weight: 600;
+    }
+
+    .at-studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .at-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
+    .at-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pass);
+    }
+
+    .at-rail-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
+    }
+
+    .at-rail-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .at-rail-btn.icon-only {
+      width: 26px;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    /* ===== Artboard Control Strip ===== */
+    .mockup-toolbar {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 12px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mockup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .mockup-badge strong {
+      color: var(--ink);
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .mockup-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      gap: 2px;
+    }
+
+    .mockup-seg button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 550;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .mockup-seg button.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .mockup-board {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 44px;
+    }
+
+    .board-panel { display: none; }
+    .board-panel.is-visible { display: block; }
+
+    /* ===== BOARD 1: LANDING LOOKBOOK ===== */
+    .dock {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .wordmark .c1 { color: #1a73e8; }
+    .wordmark .c2 { color: #d9381e; }
+    .wordmark .c3 { color: #e5a100; }
+
+    .search-pill {
+      flex: 1;
+      max-width: 640px;
+      height: 44px;
+      padding: 0 6px 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: var(--shadow-pill);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-pill input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14.5px;
+    }
+    .search-pill input::placeholder { color: var(--ink-muted); }
+
+    .pill-action {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-ghost {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .sub-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .preset-strip::-webkit-scrollbar { display: none; }
+
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--action);
+      color: var(--action);
+    }
+
+    .preset-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .lookbook-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Full-bleed Editorial Lookbook Grid */
+    .lookbook-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .lookbook-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .lookbook-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .lookbook-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .look-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .look-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .look-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .look-card.is-dxf img {
+      object-fit: contain;
+      background: #ffffff;
+      padding: 8px;
+    }
+
+    .look-card:hover img {
+      transform: scale(1.03);
+    }
+
+    .look-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 40px 12px 12px;
+      background: linear-gradient(to top, rgba(12, 13, 16, 0.88) 0%, rgba(12, 13, 16, 0.45) 60%, transparent 100%);
+      color: #ffffff;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .look-card:hover .look-overlay,
+    .look-card:focus-within .look-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .look-title {
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .look-spu {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .look-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .look-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .look-pill.primary {
+      background: #ffffff;
+      color: #111214;
+      border-color: #ffffff;
+    }
+
+    /* ===== BOARD 2: RESULTS PHOTO-FIRST SPLIT ===== */
+    .split-frame {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 430px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .split-frame { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .inspector-card {
+      background: #14161b;
+      color: #f4f5f7;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #262933;
+      box-shadow: var(--shadow-card);
+    }
+
+    .inspector-triptych {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      grid-template-rows: 190px 190px;
+      gap: 2px;
+      background: #0c0d10;
+    }
+
+    .inspector-triptych .main-shot {
+      grid-row: 1 / 3;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inspector-triptych .sub-shot {
+      position: relative;
+      overflow: hidden;
+      background: #1a1d24;
+    }
+
+    .inspector-triptych .sub-shot.dxf {
+      background: #ffffff;
+    }
+
+    .inspector-triptych img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .inspector-triptych .sub-shot img {
+      object-fit: contain;
+    }
+
+    .shot-cap {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(12, 13, 16, 0.72);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .inspector-body {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .inspector-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-title {
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .inspector-spu {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .action-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .apill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .apill.blue {
+      background: #5b9bff;
+      border-color: #5b9bff;
+      color: #0c0d10;
+    }
+
+    .apill.vermilion {
+      background: rgba(240, 86, 60, 0.2);
+      border-color: rgba(240, 86, 60, 0.55);
+      color: #ff9c8a;
+    }
+
+    /* ===== BOARD 3: GARMENT 3-PANEL STUDIO ===== */
+    .garment-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .garment-id-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .garment-id-group h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .garment-id-group code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    .triptych-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .triptych-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .triptych-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      aspect-ratio: 3 / 4;
+    }
+
+    .triptych-card.dxf { background: #ffffff; }
+
+    .triptych-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .triptych-card.contain img {
+      object-fit: contain;
+      padding: 12px;
+    }
+
+    .surface-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .surface-pill.primary {
+      background: var(--action);
+      border-color: var(--action);
+      color: #ffffff;
+    }
+
+    .surface-pill.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body data-mockup-artboard="pattern-search-v2">
+  <header class="at-studio-bar">
+    <div class="at-rail-left">
+      <a class="at-studio-brand" href="/" title="Atelier Suite · 02 · pattern-search">
+        <span class="at-brand-dot" aria-hidden="true"></span>
+        <span>ATELIER</span>
+        <span class="sr-only">Atelier Suite 02 · pattern-search</span>
+      </a>
+      <span class="at-rail-sep" aria-hidden="true"></span>
+      <nav class="at-suite-nav" aria-label="Atelier Suite 跨应用导航">
+        <a class="at-suite-link" href="http://127.0.0.1:8900" title="00 Hub">00 Hub</a>
+        <a class="at-suite-link" href="http://127.0.0.1:8901" title="01 Atelier Gate">01 澄清</a>
+        <a class="at-suite-link is-active" href="http://127.0.0.1:8902" aria-current="page" title="02 Pattern Search">02 搜版</a>
+        <a class="at-suite-link" href="http://127.0.0.1:8903" title="03 ET2CLO">03 ET</a>
+        <a class="at-suite-link" href="http://127.0.0.1:8904" title="04 Design2CLO Pattern">04 2D版</a>
+        <a class="at-suite-link" href="http://127.0.0.1:8905" title="05 CLO Pattern2Garment">05 裁判</a>
+        <a class="at-suite-link" href="http://127.0.0.1:8906" title="06 Design2CLO Garment">06 总控</a>
+      </nav>
+    </div>
+    <div class="at-studio-controls">
+      <span class="at-status-pill" title="Human · HTTP · WebMCP"><span class="at-status-dot"></span>6</span>
+      <a class="at-rail-btn" href="/">进入实页</a>
+      <button class="at-rail-btn icon-only" id="mockup-theme-btn" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+    </div>
+  </header>
+
+  <div class="mockup-toolbar">
+    <div class="mockup-badge">
+      <strong>02 纸样搜 · Design Artboard</strong>
+      <span>Big Visuals · Few Words · 1280×800 首屏大图规范</span>
+    </div>
+    <div class="mockup-seg" role="tablist" aria-label="切换画板">
+      <button type="button" class="is-active" data-board="lookbook">01 视觉首页</button>
+      <button type="button" data-board="results">02 检索分屏</button>
+      <button type="button" data-board="garment">03 纸样对照</button>
+    </div>
+  </div>
+
+  <main class="mockup-board">
+    <!-- BOARD 1: Landing Lookbook -->
+    <section class="board-panel is-visible" data-panel="lookbook" aria-label="视觉首页画板">
+      <div class="dock">
+        <div class="dock-row">
+          <div class="wordmark"><span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span></div>
+          <div class="search-pill">
+            <input type="text" placeholder="描述款式、输入款号或拖入设计图…" aria-label="模拟搜索框" />
+            <button type="button" class="pill-ghost">仅看图</button>
+            <button type="button" class="pill-action">搜版</button>
+          </div>
+        </div>
+        <div class="sub-strip">
+          <div class="preset-strip">
+            <a class="preset-chip" href="/static/results.html?bucket=t1_neck_stand&amp;bucket=t1_sleeve_none">半高领 · 无袖 <span class="preset-count">1</span></a>
+            <a class="preset-chip" href="/static/results.html?bucket=t1_neck_crew">圆领上衣 <span class="preset-count">1</span></a>
+            <a class="preset-chip" href="/static/results.html?bucket=t1_sleeve_wrist_shaped">造型长袖 <span class="preset-count">2</span></a>
+            <a class="preset-chip" href="/static/results.html?bucket=exp_fit_neg_stretch&amp;bucket=exp_mat_knit">弹力针织 <span class="preset-count">5</span></a>
+            <a class="preset-chip" href="/static/results.html?bucket=t2_err_collar_placket">领襟避坑 <span class="preset-count">2</span></a>
+            <a class="preset-chip" href="/static/results.html?bucket=t1_m_cutout">露肩挖空 <span class="preset-count">2</span></a>
+          </div>
+          <div class="lookbook-controls">
+            <div class="mockup-seg" id="mockup-view-seg">
+              <button type="button" class="is-active" data-kind="design">设计图</button>
+              <button type="button" data-kind="finished">车胚</button>
+              <button type="button" data-kind="dxf">DXF</button>
+            </div>
+            <div class="mockup-seg">
+              <button type="button" class="is-active">视觉版库</button>
+              <button type="button">278 特征轴</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lookbook-grid" id="mockup-lookbook-grid"></div>
+    </section>
+
+    <!-- BOARD 2: Results Photo-First Split -->
+    <section class="board-panel" data-panel="results" aria-label="检索分屏画板">
+      <div class="split-frame">
+        <div class="split-grid" id="mockup-results-grid"></div>
+        <aside class="inspector-card">
+          <div class="inspector-triptych">
+            <div class="main-shot">
+              <img src="/api/photo/YHZ1502D6ZYW?kind=design" alt="设计图" />
+              <span class="shot-cap">设计图</span>
+            </div>
+            <div class="sub-shot">
+              <img src="/api/photo/YHZ1502D6ZYW?kind=finished" alt="车胚实拍" />
+              <span class="shot-cap">车胚实拍</span>
+            </div>
+            <div class="sub-shot dxf">
+              <img src="/api/dxf-svg/YHZ1502D6ZYW?v=4" alt="工厂 DXF" />
+              <span class="shot-cap">DXF 纸样</span>
+            </div>
+          </div>
+          <div class="inspector-body">
+            <div class="inspector-meta">
+              <span class="inspector-title">半高领无袖上衣</span>
+              <code class="inspector-spu">YHZ1502D6ZYW</code>
+            </div>
+            <div class="action-pills">
+              <a class="apill blue" href="/static/garment.html?spu=YHZ1502D6ZYW">查看详情 ↗</a>
+              <a class="apill" href="/api/download/YHZ1502D6ZYW/factory_dxf" download>下载 DXF</a>
+              <a class="apill blue" href="http://127.0.0.1:8904/?spu=YHZ1502D6ZYW&amp;from=pattern-search" target="_blank" rel="noopener">→ 04 2D版</a>
+              <a class="apill vermilion" href="http://127.0.0.1:8906/?spu=YHZ1502D6ZYW&amp;from=pattern-search" target="_blank" rel="noopener">→ 06 总控</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BOARD 3: Garment 3-Panel Studio -->
+    <section class="board-panel" data-panel="garment" aria-label="纸样对照画板">
+      <div class="garment-bar">
+        <div class="garment-id-group">
+          <a class="surface-pill" href="/static/results.html">← 版型库</a>
+          <h1>斜肩领长袖上衣</h1>
+          <code>LMZ2186G3QMY</code>
+        </div>
+        <div class="action-pills">
+          <a class="surface-pill primary" href="/api/download/LMZ2186G3QMY/factory_dxf" download>下载 DXF</a>
+          <a class="surface-pill" href="http://127.0.0.1:8904/?spu=LMZ2186G3QMY&amp;from=pattern-search" target="_blank" rel="noopener">→ 04 2D版</a>
+          <a class="surface-pill accent" href="http://127.0.0.1:8906/?spu=LMZ2186G3QMY&amp;from=pattern-search" target="_blank" rel="noopener">→ 06 总控</a>
+        </div>
+      </div>
+      <div class="triptych-3">
+        <a class="triptych-card" href="/api/photo/LMZ2186G3QMY?kind=design" target="_blank" rel="noopener">
+          <img src="/api/photo/LMZ2186G3QMY?kind=design" alt="设计图" />
+          <span class="shot-cap">01 设计图</span>
+        </a>
+        <a class="triptych-card contain" href="/api/photo/LMZ2186G3QMY?kind=finished" target="_blank" rel="noopener">
+          <img src="/api/photo/LMZ2186G3QMY?kind=finished" alt="车胚实拍" />
+          <span class="shot-cap">02 车胚实拍</span>
+        </a>
+        <a class="triptych-card contain dxf" href="/api/dxf-svg/LMZ2186G3QMY?v=4" target="_blank" rel="noopener">
+          <img src="/api/dxf-svg/LMZ2186G3QMY?v=4" alt="工厂 DXF 矢量图" />
+          <span class="shot-cap">03 工厂 DXF</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const GARMENTS = [
+        { spu: "LMZ2186G3QMY", title: "斜肩领长袖上衣" },
+        { spu: "YHZ1502D6ZYW", title: "半高领无袖上衣" },
+        { spu: "CNZ1151C5QYJ", title: "奶油色圆领短袖T恤" },
+        { spu: "MYZ0829A5XYS", title: "翻领长袖上衣" },
+        { spu: "ZMZ0396G7SWL", title: "V领长袖上衣" },
+        { spu: "MYZ0694H1WJJ", title: "船领长袖上衣" },
+        { spu: "FUZ1042J1YYT", title: "心形领长袖上衣" },
+        { spu: "FUZ1130I9QFR", title: "一字领长袖上衣" },
+        { spu: "GLZ2077J5CSY", title: "船领七分袖上衣" },
+        { spu: "MDA2196H8Y", title: "半高领七分袖上衣" },
+      ];
+
+      let activeKind = "design";
+      const lookGrid = document.getElementById("mockup-lookbook-grid");
+      const resGrid = document.getElementById("mockup-results-grid");
+
+      function imgUrl(spu, kind) {
+        if (kind === "dxf") return `/api/dxf-svg/${encodeURIComponent(spu)}?v=4`;
+        return `/api/photo/${encodeURIComponent(spu)}?kind=${encodeURIComponent(kind)}`;
+      }
+
+      function renderCards(target, list, kind) {
+        target.innerHTML = "";
+        for (const g of list) {
+          const card = document.createElement("article");
+          card.className = "look-card" + (kind === "dxf" ? " is-dxf" : "");
+          card.innerHTML = `
+            <img src="${imgUrl(g.spu, kind)}" alt="${g.title}" loading="lazy" />
+            <div class="look-overlay">
+              <div>
+                <div class="look-title">${g.title}</div>
+                <div class="look-spu">${g.spu}</div>
+              </div>
+              <div class="look-actions">
+                <a class="look-pill" href="/static/garment.html?spu=${encodeURIComponent(g.spu)}">详情</a>
+                <a class="look-pill primary" href="http://127.0.0.1:8904/?spu=${encodeURIComponent(g.spu)}&amp;from=pattern-search" target="_blank" rel="noopener">送往 2D 打版 →</a>
+              </div>
+            </div>
+          `;
+          target.appendChild(card);
+        }
+      }
+
+      renderCards(lookGrid, GARMENTS, activeKind);
+      renderCards(resGrid, GARMENTS.slice(0, 6), "design");
+
+      document.querySelectorAll("[data-board]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-board]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          document.querySelectorAll("[data-panel]").forEach((p) => {
+            p.classList.toggle("is-visible", p.dataset.panel === btn.dataset.board);
+          });
+        });
+      });
+
+      document.querySelectorAll("#mockup-view-seg [data-kind]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeKind = btn.dataset.kind;
+          document.querySelectorAll("#mockup-view-seg [data-kind]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCards(lookGrid, GARMENTS, activeKind);
+        });
+      });
+
+      document.getElementById("mockup-theme-btn").addEventListener("click", () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      });
+    })();
+  </script>
+</body>
+</html>

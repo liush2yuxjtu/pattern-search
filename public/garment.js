@@ -21,6 +21,7 @@
   const relatedSec = document.getElementById("related-section");
   const relatedGrid = document.getElementById("related-grid");
   const findSimilarBtn = document.getElementById("find-similar-btn");
+  const quickActionsEl = document.getElementById("detail-quick-actions");
 
   const FEATURE_NAME_ZH = {
     garment_category: "品类",
@@ -40,6 +41,8 @@
       hit.size_code ? `${hit.size_code} 码` : "",
     ].filter(Boolean).join(" · ");
 
+    comparisonEl.innerHTML = "";
+    const viewIndex = { design: "01", finished: "02", dxf: "03" };
     for (const view of App.factoryViews(hit)) {
       const link = document.createElement("a");
       link.className = "detail-visual";
@@ -51,13 +54,46 @@
       img.src = view.url;
       img.alt = view.label;
       const caption = document.createElement("span");
-      caption.textContent = view.label;
+      caption.textContent = `${viewIndex[view.key] || ""} ${view.label}`.trim();
       link.append(img, caption);
       comparisonEl.appendChild(link);
     }
 
-    infoGrid.classList.remove("hidden");
+    const handoff = App.buildDownstreamHandoffUrls(hit.spu);
     const downloadUrl = hit.urls.dl_factory_dxf;
+
+    if (quickActionsEl) {
+      quickActionsEl.innerHTML = "";
+      if (downloadUrl) {
+        const topDl = document.createElement("a");
+        topDl.className = "detail-action-pill primary";
+        topDl.href = downloadUrl;
+        topDl.setAttribute("download", "");
+        topDl.textContent = "下载 DXF";
+        quickActionsEl.appendChild(topDl);
+      }
+      const topBot1 = document.createElement("a");
+      topBot1.className = "detail-action-pill";
+      topBot1.href = handoff.bot1;
+      topBot1.target = "_blank";
+      topBot1.rel = "noopener";
+      topBot1.title = "送往 Bot 1 2D 打版 (:8904)";
+      topBot1.textContent = "→ 04 2D版";
+      quickActionsEl.appendChild(topBot1);
+
+      const topOrch = document.createElement("a");
+      topOrch.className = "detail-action-pill accent";
+      topOrch.href = handoff.orchestrator;
+      topOrch.target = "_blank";
+      topOrch.rel = "noopener";
+      topOrch.title = "送往六阶段编排 (:8906)";
+      topOrch.textContent = "→ 06 总控";
+      quickActionsEl.appendChild(topOrch);
+
+      quickActionsEl.appendChild(findSimilarBtn);
+    }
+
+    infoGrid.classList.remove("hidden");
     if (downloadUrl) {
       const download = document.createElement("a");
       download.className = "dl-card-btn primary";
@@ -70,7 +106,6 @@
     }
 
     if (handoffWrap && handoffEl) {
-      const handoff = App.buildDownstreamHandoffUrls(hit.spu);
       handoffWrap.classList.remove("hidden");
       handoffEl.innerHTML = "";
 
@@ -79,14 +114,18 @@
       bot1Link.href = handoff.bot1;
       bot1Link.target = "_blank";
       bot1Link.rel = "noopener";
-      bot1Link.textContent = "送往 Bot 1 2D 打版 (:8904) ↗";
+      bot1Link.title = "送往 Bot 1 2D 打版 (:8904)";
+      bot1Link.setAttribute("aria-label", "送往 Bot 1 2D 打版 (:8904)");
+      bot1Link.textContent = "→ 04 2D版";
 
       const orchLink = document.createElement("a");
       orchLink.className = "dl-card-btn handoff-secondary";
       orchLink.href = handoff.orchestrator;
       orchLink.target = "_blank";
       orchLink.rel = "noopener";
-      orchLink.textContent = "送往六阶段编排 (:8906) ↗";
+      orchLink.title = "送往六阶段编排 (:8906)";
+      orchLink.setAttribute("aria-label", "送往六阶段编排 (:8906)");
+      orchLink.textContent = "→ 06 总控";
 
       const copySpuBtn = document.createElement("button");
       copySpuBtn.type = "button";

@@ -967,6 +967,14 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, build_status_payload())
             return
 
+        if path == "/mockup":
+            mockup_file = PUBLIC_DIR / "design-mockup.html"
+            if not mockup_file.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "mockup not found"})
+                return
+            self._send_bytes(HTTPStatus.OK, mockup_file.read_bytes(), "text/html; charset=utf-8", {"Cache-Control": "no-cache"})
+            return
+
         if path in ("/", "/results.html", "/garment.html"):
             html_file = PUBLIC_DIR / (path[1:] or "index.html")
             self._send_bytes(HTTPStatus.OK, html_file.read_bytes(), "text/html; charset=utf-8", {"Cache-Control": "no-cache"})

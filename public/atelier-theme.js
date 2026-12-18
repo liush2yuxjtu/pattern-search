@@ -20,7 +20,9 @@
     const syncToggle = () => {
       const isDark = root.dataset.theme === "dark";
       toggle.setAttribute("aria-pressed", String(isDark));
-      toggle.textContent = isDark ? "浅色模式" : "深色模式";
+      toggle.setAttribute("aria-label", isDark ? "切换浅色模式" : "切换深色模式");
+      toggle.title = isDark ? "浅色模式" : "深色模式";
+      toggle.textContent = "◐";
     };
     syncToggle();
     toggle.hidden = false;
@@ -39,16 +41,21 @@
     const status = document.querySelector("[data-at-webmcp]");
     if (!status) return;
     const bridge = window.patternSearchWebMCP;
-    const hasServerTools = Boolean(bridge && bridge.listTools().some((tool) => tool.name === "pattern_search_list_taxonomy"));
+    const allTools = bridge && typeof bridge.listTools === "function" ? bridge.listTools() : [];
+    const serverTools = allTools.filter((tool) => !String(tool.name || "").startsWith("pattern_search_ui_"));
+    const hasServerTools = serverTools.some((tool) => tool.name === "pattern_search_list_taxonomy");
     if (!hasServerTools) {
       status.dataset.state = "unavailable";
-      status.textContent = "WebMCP · 工具不可用";
+      status.textContent = "● 0";
+      status.title = "Human · HTTP · WebMCP 工具不可用";
     } else if (bridge.registeredWithNavigator) {
       status.dataset.state = "registered";
-      status.textContent = "WebMCP · 已注册";
+      status.textContent = `● ${serverTools.length}`;
+      status.title = `Human · HTTP · WebMCP 已注册 (${serverTools.length} 工具)`;
     } else {
       status.dataset.state = "bridge";
-      status.textContent = "WebMCP · HTTP 桥接";
+      status.textContent = `● ${serverTools.length}`;
+      status.title = `Human · HTTP · WebMCP HTTP 桥接 (${serverTools.length} 工具)`;
     }
   }, { once: true });
 })();
