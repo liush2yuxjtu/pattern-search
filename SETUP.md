@@ -144,7 +144,58 @@ print("LIVE_SEARCH_OK", {"matched": d.get("matched_count"), "top1": (d.get("top_
 
 ---
 
-## 6. Hydrating a Full or Custom Garment Dataset (Optional)
+## 6. Using Pattern Search as an MCP / WebMCP Tool
+
+Pattern Search exposes the exact same 6 core tools (`pattern_search_list_taxonomy`, `pattern_search_filter_by_craft`, `pattern_search_by_reference`, `pattern_search_get_garment`, `pattern_search_get_dxf_preview`, `pattern_search_export_brief`) across three agent transports:
+
+### 6A. Stdio MCP (T3 Code, Claude Desktop, Cursor, Codex)
+
+Register the stdio server pointing at `mcp_server.py`:
+
+```json
+{
+  "mcpServers": {
+    "pattern-search": {
+      "command": "/abs/path/to/pattern-search/.venv/bin/python",
+      "args": ["/abs/path/to/pattern-search/mcp_server.py"],
+      "env": {
+        "PATTERN_SEARCH_DATA_DIR": "/abs/path/to/pattern-search/datasets/qsn-tops-benchmark-v2"
+      }
+    }
+  }
+}
+```
+
+Smoke-test stdio MCP from the shell:
+
+```bash
+printf '%s\n%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"verify","version":"1.0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+  | .venv/bin/python mcp_server.py
+```
+
+### 6B. Streamable HTTP MCP (`/mcp` + `/.well-known/mcp.json`)
+
+Whenever `./run.sh` is running, any HTTP MCP client can connect directly to `http://127.0.0.1:8501/mcp`:
+
+```bash
+curl -sf http://127.0.0.1:8501/.well-known/mcp.json | head -c 300 && echo ""
+
+curl -sf -X POST http://127.0.0.1:8501/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pattern_search_filter_by_craft","arguments":{"bucket_ids":["t1_neck_stand","t1_sleeve_none"],"top_k":6}}}'
+```
+
+### 6C. Browser WebMCP (`navigator.modelContext`)
+
+Every web page (`/`, `/static/results.html`, `/static/garment.html`) loads `/static/webmcp.js`, which:
+- Automatically registers all 6 server MCP tools plus 2 UI-navigation tools (`pattern_search_ui_open_garment`, `pattern_search_ui_filter_by_craft`) with `navigator.modelContext` when supported by the browser.
+- Exposes `window.patternSearchWebMCP.listTools()` and `window.patternSearchWebMCP.callTool(name, args)` as a browser-side bridge backed by `POST /mcp`.
+
+---
+
+## 7. Hydrating a Full or Custom Garment Dataset (Optional)
 
 When moving from the 10 public examples to a private factory library (for example 199+ garments):
 
@@ -152,7 +203,7 @@ When moving from the 10 public examples to a private factory library (for exampl
 2. Ensure the directory contains these **5 files**:
    - `retrieval_corpus.jsonl` — One JSON object per garment (`spu`, `strict_gt`, `rich_catalog`).
      Required fields inside `strict_gt`:
-     - `dxf_path`: path to AAMA DXF (relative to repo root or absolute). Layer convention used by `tools/shared/dxf_drafting.py`: Layer `1` = cut boundary, Layer `14` = sew line, Layer `7` = grainline arrow.
+     - `dxf_path`: path to AAMA DXF (relative to `PATTERN_SEARCH_ASSET_ROOT` or absolute). Layer convention used by `tools/shared/dxf_drafting.py`: Layer `1` = cut boundary, Layer `14` = sew line, Layer `7` = grainline arrow.
      - `primary_images.model_front`: front reference image path.
      - `primary_images.model_back`: optional back reference image path.
      - `primary_images.finished_garment`: list of finished sample (`车胚实拍`) image paths.
@@ -161,19 +212,20 @@ When moving from the 10 public examples to a private factory library (for exampl
    - `jev_dual_track_v3_index.json` — Dual-track V3 index (`items[spu]`, `track2_failure_rules_by_bucket`, `rule_items`).
    - `jev_multi_bucket_index.json` — Legacy multi-bucket index (`items[spu]`, `buckets`, `bucket_counts`).
    - `v4_full_tag_catalog.json` — Full 12-axis / 278-tag catalog (`axes[].buckets[].member_spus`, `garment_expert_facts[spu]`).
-3. Update `.env`:
+3. Update `.env` (or pass `--data-dir` / `--asset-root` to `mcp_server.py`):
    ```dotenv
    PATTERN_SEARCH_DATA_DIR=./datasets/private-tops
+   PATTERN_SEARCH_ASSET_ROOT=/abs/path/to/private/assets-root
    ```
 4. Validate every garment, photo, and DXF before restarting:
    ```bash
    .venv/bin/python scripts/validate_dataset.py
    ```
-5. Restart `./run.sh` and re-run the Step 5 checks.
+5. Restart `./run.sh` (or reconnect your MCP client) and re-run the Step 5 & Step 6 checks.
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 - **`Missing V3.0 dual-track index` or `Missing V4.0 full tag catalog`**: Check `PATTERN_SEARCH_DATA_DIR` in `.env` and run `scripts/validate_dataset.py`.
 - **`Vercel AI Gateway API key not found` on `/api/search`**: Fill `VERCEL_AI_GATEWAY_API_KEY` in `.env` and restart `./run.sh`. Offline tag search (`/api/search-by-feature`) does not require this key.

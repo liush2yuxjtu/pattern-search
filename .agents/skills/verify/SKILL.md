@@ -50,3 +50,17 @@ curl -sfI "http://127.0.0.1:$PORT/api/photo/LMZ2186G3QMY?kind=design" | grep -q 
 curl -sfI "http://127.0.0.1:$PORT/api/photo/LMZ2186G3QMY?kind=finished" | grep -q "200"
 curl -sfI "http://127.0.0.1:$PORT/api/download/LMZ2186G3QMY/factory_dxf" | grep -q "200"
 ```
+
+## 4. Verify Streamable HTTP MCP, Browser WebMCP, and Stdio MCP
+
+```bash
+curl -sf "http://127.0.0.1:$PORT/.well-known/mcp.json" | grep -q "pattern_search_filter_by_craft"
+curl -sf -X POST "http://127.0.0.1:$PORT/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | grep -q "pattern_search_export_brief"
+node --check public/webmcp.js
+printf '%s\n%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"verify","version":"1.0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+  | PYTHONPATH="" python3 mcp_server.py | grep -q "pattern_search_get_dxf_preview"
+```

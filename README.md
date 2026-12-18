@@ -28,19 +28,46 @@ cp .env.example .env
 
 `LMZ2186G3QMY`、`YHZ1502D6ZYW`、`CNZ1151C5QYJ`、`MYZ0829A5XYS`、`ZMZ0396G7SWL`、`MYZ0694H1WJJ`、`FUZ1042J1YYT`、`FUZ1130I9QFR`、`GLZ2077J5CSY`、`MDA2196H8Y`（覆盖 12 轴下 140 个活跃标签与全部 11 类 CLO3D 试版避坑规则）。
 
+## 三种 Agent / MCP 接入方式（MCP + WebMCP）
+
+本仓库通过统一的 [pattern_search_tools.py](pattern_search_tools.py) 同时暴露 **Stdio MCP**、**Streamable HTTP MCP** 与 **浏览器 WebMCP**，让你的 Agent 既可以在终端/IDE 中直接调 MCP 工具，也可以在浏览器标签页中直接调网页工具：
+
+1. **Stdio MCP**（适合 T3 Code / Claude Desktop / Cursor / Codex）：
+   ```bash
+   python3 mcp_server.py
+   ```
+2. **Streamable HTTP MCP**（随 `./run.sh` 同端口启动，适合远程或本地 HTTP MCP 客户端）：
+   - JSON-RPC 2.0 端点：`POST http://127.0.0.1:8501/mcp`
+   - 发现清单：`GET http://127.0.0.1:8501/.well-known/mcp.json`
+3. **浏览器 WebMCP**（自动加载于首页、结果页与详情页）：
+   - 通过 [public/webmcp.js](public/webmcp.js) 自动向 W3C/Chrome `navigator.modelContext` 注册全部 6 个数据/检索工具及 2 个页面导航工具，并提供 `window.patternSearchWebMCP` 调试桥。
+
+### MCP 工具清单
+
+| 工具名 | 离线可用 | 说明 |
+|---|---|---|
+| `pattern_search_list_taxonomy` | 是（0 LLM） | 查询 12 轴 · 278 标签与 CLO3D 避坑标签目录 |
+| `pattern_search_filter_by_craft` | 是（0 LLM） | 按一个或多个工艺/避坑 `bucket_id` 筛选款型 |
+| `pattern_search_by_reference` | 已知款号离线 / 新图与自由文本需 Key | 给参考图或改版意图，输出相似版型、参考改版点与避坑提示 |
+| `pattern_search_get_garment` | 是（0 LLM） | 读取单款完整工艺、面料、裁片清单与图片/DXF 路径 |
+| `pattern_search_get_dxf_preview` | 是（0 LLM） | 读取工厂 AAMA DXF 元数据、SHA-256 及可选正向 SVG |
+| `pattern_search_export_brief` | 是（0 LLM） | 导出结构化 `试版参考单`（Markdown / JSON） |
+
 ## 目录结构
 
 ```text
 pattern-search/
 ├── .env.example                     # 环境变量模板（不含真实密钥）
-├── SETUP.md                         # AI Agent 自动化安装、配 Key 与数据接入指南
+├── SETUP.md                         # AI Agent 自动化安装、配 Key、MCP 接入与数据挂载指南
 ├── requirements.txt                 # 轻量依赖（Pillow, requests）
-├── run.sh                           # 一键启动脚本
-├── server.py                        # 独立 HTTP 服务（自动读取 .env）
+├── run.sh                           # 一键启动 Web + HTTP MCP 服务
+├── server.py                        # 独立 HTTP 服务（含 /mcp 与 /.well-known/mcp.json）
+├── mcp_server.py                    # 标准 Stdio MCP 服务入口
+├── pattern_search_tools.py          # MCP 与 WebMCP 共享工具注册表与 JSON-RPC 2.0 分发器
 ├── dxf_preview.py                   # DXF 预览入口
 ├── tools/shared/dxf_drafting.py     # 纯标准库 AAMA DXF 摆正与高对比度 SVG 渲染器
 ├── mcp/                             # 检索、V4 标签提取与 AI Gateway 客户端
-├── public/                          # 前端静态页面（首页 / 结果页 / 详情页）
+├── public/                          # 前端静态页面 + webmcp.js 浏览器 WebMCP 适配层
 ├── scripts/validate_dataset.py      # 数据集与 DXF 完整性校验脚本
 └── datasets/
     ├── qsn-tops-benchmark-v2/       # 10 款精简语料与四份索引

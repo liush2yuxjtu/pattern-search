@@ -472,22 +472,47 @@ def rank_catalog_spus(eligible, expected, query_spu, reference_spus, active_buck
     return sorted(ranked, key=lambda entry: (-entry[0], entry[1]))
 
 
+def _resolve_asset_root() -> Path:
+    raw = os.environ.get("PATTERN_SEARCH_ASSET_ROOT", "").strip()
+    if raw:
+        p = Path(raw).expanduser()
+        return p if p.is_absolute() else (ROOT / p).resolve()
+    return ROOT
+
+
+def _find_asset(rel: Optional[str]) -> Optional[Path]:
+    if not rel:
+        return None
+    p = Path(rel)
+    if p.is_absolute():
+        return p if p.is_file() else None
+    for base in (_resolve_asset_root(), ROOT):
+        cand = base / p
+        if cand.is_file():
+            return cand
+    return None
+
+
 def get_photo_path(rec: Dict[str, Any], kind: str) -> Optional[Path]:
     gt = rec["strict_gt"]
     primary = gt.get("primary_images") or {}
     if kind in ("design", "front"):
         paths = (primary.get("model_front"), gt.get("thumbnail_path"))
+    elif kind == "back":
+        paths = (primary.get("model_back"),)
     elif kind == "finished":
         paths = primary.get("finished_garment") or []
     else:
         return None
-    return next((ROOT / rel for rel in paths if rel and (ROOT / rel).is_file()), None)
+    for rel in paths:
+        found = _find_asset(rel)
+        if found is not None:
+            return found
+    return None
 
 
 def factory_dxf_path(rec: Dict[str, Any]) -> Optional[Path]:
-    rel = rec["strict_gt"].get("dxf_path")
-    path = ROOT / rel if rel else None
-    return path if path and path.is_file() else None
+    return _find_asset(rec["strict_gt"].get("dxf_path"))
 
 
 @lru_cache(maxsize=256)
@@ -813,6 +838,30 @@ class StudioHandler(BaseHTTPRequestHandler):
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self._send_bytes(status, raw, "application/json; charset=utf-8", {"Cache-Control": "no-store"})
 
+    def _mcp_cors_headers(self) -> Dict[str, str]:
+        origin = self.headers.get("Origin") or "*"
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+            "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
+            "Vary": "Origin",
+        }
+
+    def do_OPTIONS(self) -> None:
+        path = unquote(urlsplit(self.path).path)
+        if path in ("/mcp", "/.well-known/mcp.json"):
+            self._send_bytes(HTTPStatus.NO_CONTENT, b"", "text/plain; charset=utf-8", self._mcp_cors_headers())
+            return
+        self._send_bytes(HTTPStatus.NO_CONTENT, b"", "text/plain; charset=utf-8")
+
+    def do_DELETE(self) -> None:
+        path = unquote(urlsplit(self.path).path)
+        if path == "/mcp":
+            self._send_bytes(HTTPStatus.NO_CONTENT, b"", "text/plain; charset=utf-8", self._mcp_cors_headers())
+            return
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+
     def do_GET(self) -> None:
         parsed = urlsplit(self.path)
         path = unquote(parsed.path)
@@ -820,6 +869,19 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path in ("/health", "/_stcore/health"):
             self._send_bytes(HTTPStatus.OK, b"ok", "text/plain; charset=utf-8")
+            return
+
+        if path in ("/.well-known/mcp.json", "/mcp"):
+            from pattern_search_tools import build_discovery_manifest
+            host_hdr = self.headers.get("Host")
+            base_url = f"http://{host_hdr}" if host_hdr else ""
+            raw = json.dumps(build_discovery_manifest(base_url), ensure_ascii=False).encode("utf-8")
+            self._send_bytes(
+                HTTPStatus.OK,
+                raw,
+                "application/json; charset=utf-8",
+                {"Cache-Control": "no-store", **self._mcp_cors_headers()},
+            )
             return
 
         if path == "/api/status":
@@ -920,6 +982,49 @@ class StudioHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = unquote(urlsplit(self.path).path)
+        if path == "/mcp":
+            from pattern_search_tools import MCP_SUPPORTED_PROTOCOL_VERSIONS, handle_mcp_jsonrpc
+            try:
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length <= 0 or length > MAX_BODY_BYTES:
+                    raise ValueError("Request body size out of range")
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            except Exception as exc:
+                err = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}}
+                self._send_bytes(
+                    HTTPStatus.BAD_REQUEST,
+                    json.dumps(err, ensure_ascii=False).encode("utf-8"),
+                    "application/json; charset=utf-8",
+                    {"Cache-Control": "no-store", **self._mcp_cors_headers()},
+                )
+                return
+
+            session_id = self.headers.get("Mcp-Session-Id") or hashlib.sha256(
+                f"pattern-search-{epoch_now()}".encode("utf-8")
+            ).hexdigest()[:24]
+            extra_headers = {
+                "Cache-Control": "no-store",
+                "Mcp-Session-Id": session_id,
+                "MCP-Protocol-Version": MCP_SUPPORTED_PROTOCOL_VERSIONS[0],
+                **self._mcp_cors_headers(),
+            }
+            if isinstance(payload, list):
+                responses = [r for r in (handle_mcp_jsonrpc(item) for item in payload) if r is not None]
+                if not responses:
+                    self._send_bytes(HTTPStatus.ACCEPTED, b"", "application/json; charset=utf-8", extra_headers)
+                    return
+                body_bytes = json.dumps(responses, ensure_ascii=False).encode("utf-8")
+                self._send_bytes(HTTPStatus.OK, body_bytes, "application/json; charset=utf-8", extra_headers)
+                return
+
+            resp = handle_mcp_jsonrpc(payload)
+            if resp is None:
+                self._send_bytes(HTTPStatus.ACCEPTED, b"", "application/json; charset=utf-8", extra_headers)
+                return
+            body_bytes = json.dumps(resp, ensure_ascii=False).encode("utf-8")
+            self._send_bytes(HTTPStatus.OK, body_bytes, "application/json; charset=utf-8", extra_headers)
+            return
+
         if path in ("/api/search", "/api/agent-tags"):
             tmp_path: Optional[Path] = None
             try:

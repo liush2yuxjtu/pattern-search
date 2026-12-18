@@ -54,6 +54,12 @@ else:
 
 import os
 ROOT = Path(__file__).resolve().parents[1]
+_ASSET_ROOT_ENV = os.environ.get("PATTERN_SEARCH_ASSET_ROOT", "").strip()
+ASSET_ROOT = (
+    (Path(_ASSET_ROOT_ENV).expanduser() if Path(_ASSET_ROOT_ENV).expanduser().is_absolute() else (ROOT / _ASSET_ROOT_ENV).resolve())
+    if _ASSET_ROOT_ENV
+    else ROOT
+)
 _DATA_DIR_ENV = os.environ.get("PATTERN_SEARCH_DATA_DIR", "").strip()
 DEFAULT_DATA_DIR = (
     (Path(_DATA_DIR_ENV).expanduser() if Path(_DATA_DIR_ENV).expanduser().is_absolute() else (ROOT / _DATA_DIR_ENV).resolve())
@@ -610,7 +616,7 @@ class JevTournamentRetriever:
 
         media = []
         if montage:
-            paths = [ROOT / garment.strict_gt["thumbnail_path"] for garment in garments]
+            paths = [ASSET_ROOT / garment.strict_gt["thumbnail_path"] for garment in garments]
             panel_labels = labels
             if self.query_image:
                 paths.insert(0, self.bounded_image(self.query_image, 256))
@@ -624,7 +630,7 @@ class JevTournamentRetriever:
                 media.extend([{"type": "input_text", "text": "QUERY reference photo"}, {"type": "input_image", "image_url": uri}])
             if originals:
                 for label, garment in zip(labels, garments):
-                    uri = _image_uri_for_path(ROOT / front_reference(garment), max_dim=288, quality=78)
+                    uri = _image_uri_for_path(ASSET_ROOT / front_reference(garment), max_dim=288, quality=78)
                     media.extend([{"type": "input_text", "text": f"Candidate {label} reference photo"}, {"type": "input_image", "image_url": uri}])
 
         return "\n".join(lines), media, details
