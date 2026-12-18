@@ -3,128 +3,63 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>纸样搜 · 视觉版库（Atelier 02）</title>
-  <script src="/static/atelier-theme.js"></script>
-  <link rel="stylesheet" href="/static/vendor/atelier-tokens.css" />
+  <title>纸样搜 · 以图找版（SewProof）</title>
   <link rel="stylesheet" href="/static/app.css" />
-  <link rel="stylesheet" href="/static/atelier-theme.css" />
 </head>
 <body>
   <div class="landing-shell">
-    <header class="at-studio-bar">
-      <div class="at-rail-left">
-        <a class="at-studio-brand" href="/" title="Atelier Suite · 02 · pattern-search">
-          <span class="at-brand-dot" aria-hidden="true"></span>
-          <span>ATELIER</span>
-          <span class="sr-only">Atelier Suite 02 · pattern-search</span>
-        </a>
-        <span class="at-rail-sep" aria-hidden="true"></span>
-        <nav class="at-suite-nav" aria-label="Atelier Suite 跨应用导航">
-          <a class="at-suite-link" href="http://127.0.0.1:8900" title="00 Hub">00 Hub</a>
-          <a class="at-suite-link" href="http://127.0.0.1:8901" title="01 Atelier Gate">01 澄清</a>
-          <a class="at-suite-link is-active" href="http://127.0.0.1:8902" aria-current="page" title="02 Pattern Search">02 搜版</a>
-          <a class="at-suite-link" href="http://127.0.0.1:8903" title="03 ET2CLO">03 ET</a>
-          <a class="at-suite-link" href="http://127.0.0.1:8904" title="04 Design2CLO Pattern">04 2D版</a>
-          <a class="at-suite-link" href="http://127.0.0.1:8905" title="05 CLO Pattern2Garment">05 裁判</a>
-          <a class="at-suite-link" href="http://127.0.0.1:8906" title="06 Design2CLO Garment">06 总控</a>
-        </nav>
-      </div>
-      <div class="at-studio-controls">
-        <span class="sr-only">Human · HTTP</span>
-        <span class="at-studio-webmcp" role="status" data-at-webmcp title="Human · HTTP · WebMCP">● 6</span>
-        <button class="at-mcp-toggle" type="button" aria-expanded="false" aria-controls="at-mcp-drawer" data-at-mcp-toggle title="MCP 与 WebMCP 实时检查器">MCP</button>
-        <button class="at-theme-toggle" type="button" aria-pressed="false" aria-label="切换明暗主题" title="切换明暗主题" data-at-theme-toggle hidden>◐</button>
-      </div>
-    </header>
-    <section class="at-mcp-drawer" id="at-mcp-drawer" aria-label="MCP 与 WebMCP 实时检查器" hidden></section>
+    <nav class="landing-nav">
+      <a href="/static/results.html">浏览版型库</a>
+    </nav>
 
     <main class="landing-main">
-      <div class="handoff-banner hidden" id="handoff-banner" role="status"></div>
+      <div class="hero-brand">
+        <div class="wordmark" id="hero-wordmark">
+          <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
+        </div>
+      </div>
 
-      <section class="landing-dock" aria-label="纸样检索与快速筛选">
-        <div class="landing-search-row">
-          <div class="hero-brand">
-            <a class="wordmark" id="hero-wordmark" href="/" aria-label="纸样搜">
-              <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
-            </a>
+      <form class="g-search-form" id="search-form">
+        <div class="g-pill" id="search-pill">
+          <button type="submit" class="g-icon-btn" aria-label="搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+
+          <div class="g-query-chip hidden" id="query-chip">
+            <img id="query-chip-img" alt="设计图" />
+            <button type="button" id="query-chip-clear" aria-label="清除图片">×</button>
           </div>
 
-          <form class="g-search-form" id="search-form">
-            <div class="g-pill" id="search-pill">
-              <button type="submit" class="g-icon-btn" aria-label="搜索">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="7"></circle>
-                  <path d="m20 20-3.5-3.5"></path>
-                </svg>
-              </button>
+          <input
+            type="text"
+            id="query-text"
+            class="g-text-input"
+            aria-label="描述款式"
+            placeholder="描述款式或上传设计图"
+            autocomplete="off"
+            autofocus
+          />
 
-              <div class="g-query-chip hidden" id="query-chip">
-                <img id="query-chip-img" alt="设计图" />
-                <button type="button" id="query-chip-clear" aria-label="清除图片">×</button>
-              </div>
-
-              <input
-                type="text"
-                id="query-text"
-                class="g-text-input"
-                aria-label="描述款式"
-                placeholder="描述款式、输入款号或拖入设计图…"
-                autocomplete="off"
-                autofocus
-              />
-
-              <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
-              <button type="button" class="g-icon-btn lens-btn" id="lens-btn" title="上传、拖入或粘贴设计图">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
-                  <circle cx="12" cy="13" r="3.2"></circle>
-                </svg>
-              </button>
-
-              <div class="pill-inline-actions">
-                <button type="button" class="pill-inline-btn" id="btn-visual" title="仅按设计图轮廓检索">仅看图</button>
-                <button type="submit" class="pill-inline-btn primary" id="btn-semantic">搜版</button>
-              </div>
-            </div>
-          </form>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
+          <button type="button" class="g-icon-btn lens-btn" id="lens-btn" title="上传、拖入或粘贴设计图">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3.2"></circle>
+            </svg>
+          </button>
         </div>
 
-        <div class="landing-sub-strip">
-          <div class="quick-presets landing-presets" id="quick-presets" role="group" aria-label="一键快捷筛选预设">
-            <a class="quick-preset-chip" data-preset="stand_sleeveless" data-buckets="t1_neck_stand,t1_sleeve_none" href="/static/results.html?bucket=t1_neck_stand&amp;bucket=t1_sleeve_none">半高领 · 无袖</a>
-            <a class="quick-preset-chip" data-preset="crew_tops" data-buckets="t1_neck_crew" href="/static/results.html?bucket=t1_neck_crew">圆领上衣</a>
-            <a class="quick-preset-chip" data-preset="shaped_long_sleeve" data-buckets="t1_sleeve_wrist_shaped" href="/static/results.html?bucket=t1_sleeve_wrist_shaped">造型长袖</a>
-            <a class="quick-preset-chip" data-preset="stretch_knit" data-buckets="exp_fit_neg_stretch,exp_mat_knit" href="/static/results.html?bucket=exp_fit_neg_stretch&amp;bucket=exp_mat_knit">弹力针织</a>
-            <a class="quick-preset-chip" data-preset="clo3d_collar_pitfall" data-buckets="t2_err_collar_placket" href="/static/results.html?bucket=t2_err_collar_placket">领襟避坑</a>
-            <a class="quick-preset-chip" data-preset="cutout_design" data-buckets="t1_m_cutout" href="/static/results.html?bucket=t1_m_cutout">露肩挖空</a>
-          </div>
-
-          <div class="landing-switchers">
-            <div class="seg-pill" id="lookbook-view-seg" role="group" aria-label="版库显示视图">
-              <button type="button" class="seg-btn is-active" data-look-view="design" aria-pressed="true">设计图</button>
-              <button type="button" class="seg-btn" data-look-view="finished" aria-pressed="false">车胚</button>
-              <button type="button" class="seg-btn" data-look-view="dxf" aria-pressed="false">DXF</button>
-            </div>
-            <div class="seg-pill" id="landing-mode-seg" role="tablist" aria-label="切换视图">
-              <button type="button" class="seg-btn is-active" role="tab" data-landing-tab="lookbook" aria-selected="true">视觉版库</button>
-              <button type="button" class="seg-btn" role="tab" data-landing-tab="taxonomy" aria-selected="false">278 特征轴</button>
-            </div>
-          </div>
+        <div class="landing-buttons">
+          <button type="submit" class="g-btn primary" id="btn-semantic">搜相似纸样</button>
+          <button type="button" class="g-btn" id="btn-visual">仅看图搜版</button>
         </div>
-      </section>
-
-      <section class="lookbook-section" id="lookbook-section" aria-label="实拍成衣与工厂版库">
-        <div class="lookbook-grid" id="lookbook-grid">
-          <div class="skeleton-tile"></div>
-          <div class="skeleton-tile"></div>
-          <div class="skeleton-tile"></div>
-          <div class="skeleton-tile"></div>
-          <div class="skeleton-tile"></div>
-        </div>
-      </section>
+      </form>
 
       <nav class="feature-groups landing-ribbon hidden" id="landing-ribbon" aria-label="按版型特征浏览"></nav>
-      <div class="lens-samples" id="lens-samples" aria-hidden="true"></div>
+      <div class="lens-samples" id="lens-samples"></div>
     </main>
   </div>
 

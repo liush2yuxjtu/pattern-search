@@ -130,19 +130,6 @@ RUNTIME_META: Dict[str, Any] = {
     "lan_url": None,
     "banner_note": None,
 }
-SERVER_START_MONOTONIC: float = perf_counter()
-
-
-def build_health_payload() -> Dict[str, Any]:
-    from pattern_search_tools import MCP_SERVER_INFO, TOOL_DEFINITIONS
-    return {
-        "ok": True,
-        "service": MCP_SERVER_INFO["name"],
-        "version": MCP_SERVER_INFO["version"],
-        "tools": [tool["name"] for tool in TOOL_DEFINITIONS],
-        "mcp_endpoint": "/mcp",
-        "uptime_s": round(max(0.0, perf_counter() - SERVER_START_MONOTONIC), 3),
-    }
 
 
 def detect_lan_ip() -> Optional[str]:
@@ -266,67 +253,6 @@ SAMPLES: List[Dict[str, Any]] = [
         "cache_path": str(SMOKE_NO_MATCH_CACHE),
     },
 ]
-
-QUICK_PRESET_SPECS: List[Dict[str, Any]] = [
-    {
-        "id": "stand_sleeveless",
-        "label": "半高领 · 无袖打底",
-        "hint": "立领高领 + 无袖",
-        "buckets": ["t1_neck_stand", "t1_sleeve_none"],
-    },
-    {
-        "id": "crew_tops",
-        "label": "圆领上衣",
-        "hint": "经典圆领版型",
-        "buckets": ["t1_neck_crew"],
-    },
-    {
-        "id": "shaped_long_sleeve",
-        "label": "造型长袖 · 设计款",
-        "hint": "造型长袖结构",
-        "buckets": ["t1_sleeve_wrist_shaped"],
-    },
-    {
-        "id": "stretch_knit",
-        "label": "负松量弹力针织",
-        "hint": "针织面料 + 负松量弹",
-        "buckets": ["exp_fit_neg_stretch", "exp_mat_knit"],
-    },
-    {
-        "id": "clo3d_collar_pitfall",
-        "label": "CLO3D 领襟配版避坑",
-        "hint": "高风险试版规则",
-        "buckets": ["t2_err_collar_placket"],
-    },
-    {
-        "id": "cutout_design",
-        "label": "露肩挖空设计",
-        "hint": "露肩挖空工艺",
-        "buckets": ["t1_m_cutout"],
-    },
-]
-
-
-def build_quick_presets(catalog: BucketCatalog) -> List[Dict[str, Any]]:
-    corpus = load_corpus_map()
-    presets: List[Dict[str, Any]] = []
-    for spec in QUICK_PRESET_SPECS:
-        valid_buckets = [bid for bid in spec["buckets"] if bid in catalog.buckets]
-        if not valid_buckets:
-            continue
-        matched = set(corpus.keys())
-        for bid in valid_buckets:
-            matched.intersection_update(catalog.members.get(bid, frozenset()))
-        if not matched:
-            continue
-        presets.append({
-            "id": spec["id"],
-            "label": spec["label"],
-            "hint": spec["hint"],
-            "buckets": valid_buckets,
-            "matched_count": len(matched),
-        })
-    return presets
 
 
 @lru_cache(maxsize=1)
@@ -882,7 +808,6 @@ def load_sample_bootstrap() -> Dict[str, Any]:
         "default_confidence_profile": os.environ.get("PATTERN_SEARCH_CONFIDENCE_PROFILE", DEFAULT_CONFIDENCE_PROFILE),
         "feature_axes": catalog.axes,
         "feature_buckets": list(catalog.buckets.values()),
-        "quick_presets": build_quick_presets(catalog),
         "samples": samples_out,
         "initial_result": initial_result,
     }
@@ -942,11 +867,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
         query = parse_qs(parsed.query)
 
-        if path == "/health":
-            self._send_json(HTTPStatus.OK, build_health_payload())
-            return
-
-        if path == "/_stcore/health":
+        if path in ("/health", "/_stcore/health"):
             self._send_bytes(HTTPStatus.OK, b"ok", "text/plain; charset=utf-8")
             return
 
@@ -967,22 +888,14 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, build_status_payload())
             return
 
-        if path == "/mockup":
-            mockup_file = PUBLIC_DIR / "design-mockup.html"
-            if not mockup_file.is_file():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "mockup not found"})
-                return
-            self._send_bytes(HTTPStatus.OK, mockup_file.read_bytes(), "text/html; charset=utf-8", {"Cache-Control": "no-cache"})
-            return
-
-        if path in ("/", "/results.html", "/garment.html"):
-            html_file = PUBLIC_DIR / (path[1:] or "index.html")
+        if path == "/":
+            html_file = PUBLIC_DIR / "index.html"
             self._send_bytes(HTTPStatus.OK, html_file.read_bytes(), "text/html; charset=utf-8", {"Cache-Control": "no-cache"})
             return
 
         if path.startswith("/static/"):
             rel = path[len("/static/"):]
-            if rel != "vendor/atelier-tokens.css" and ("/" in rel or "\\" in rel or ".." in rel):
+            if "/" in rel or "\\" in rel or ".." in rel:
                 self._send_json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
                 return
             target = PUBLIC_DIR / rel
@@ -1240,21 +1153,17 @@ def main() -> None:
     elif args.ttl_hours is not None and args.ttl_hours > 0:
         expires_dt = started_dt + timedelta(hours=args.ttl_hours)
 
-    global SERVER_START_MONOTONIC
-    SERVER_START_MONOTONIC = perf_counter()
-
-    lan_ip = detect_lan_ip() if args.host == "0.0.0.0" else None
-    server = ThreadingHTTPServer((args.host, args.port), StudioHandler)
-    bound_port = server.server_port
+    lan_ip = detect_lan_ip()
     RUNTIME_META.update({
         "started_at": started_dt.isoformat(timespec="seconds"),
         "expires_at": expires_dt.isoformat(timespec="seconds") if expires_dt else None,
         "expires_epoch": expires_dt.timestamp() if expires_dt else None,
         "ttl_hours": args.ttl_hours,
-        "lan_url": f"http://{lan_ip}:{bound_port}" if (args.host == "0.0.0.0" and lan_ip) else None,
+        "lan_url": f"http://{lan_ip}:{args.port}" if (args.host == "0.0.0.0" and lan_ip) else None,
         "banner_note": args.banner_note,
     })
 
+    server = ThreadingHTTPServer((args.host, args.port), StudioHandler)
     timer: Optional[threading.Timer] = None
     if expires_dt is not None:
         delay_s = max(1.0, expires_dt.timestamp() - epoch_now())
@@ -1269,7 +1178,7 @@ def main() -> None:
 
     exp_msg = f" (expires {RUNTIME_META['expires_at']})" if RUNTIME_META["expires_at"] else ""
     lan_msg = f" | LAN {RUNTIME_META['lan_url']}" if RUNTIME_META["lan_url"] else ""
-    print(f"SewProof Studio listening on http://{args.host}:{bound_port}{lan_msg}{exp_msg}", flush=True)
+    print(f"SewProof Studio listening on http://{args.host}:{args.port}{lan_msg}{exp_msg}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

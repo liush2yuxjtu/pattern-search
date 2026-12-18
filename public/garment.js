@@ -6,9 +6,6 @@
   const spuEl = document.getElementById("detail-spu");
   const subEl = document.getElementById("detail-sub");
   const downloadsEl = document.getElementById("detail-downloads");
-  const handoffWrap = document.getElementById("detail-handoff-wrap");
-  const handoffEl = document.getElementById("detail-handoff");
-  const handoffBanner = document.getElementById("handoff-banner");
   const deltasWrap = document.getElementById("detail-deltas-wrap");
   const deltasEl = document.getElementById("detail-deltas");
   const expertWrap = document.getElementById("detail-expert-wrap");
@@ -21,7 +18,6 @@
   const relatedSec = document.getElementById("related-section");
   const relatedGrid = document.getElementById("related-grid");
   const findSimilarBtn = document.getElementById("find-similar-btn");
-  const quickActionsEl = document.getElementById("detail-quick-actions");
 
   const FEATURE_NAME_ZH = {
     garment_category: "品类",
@@ -41,8 +37,6 @@
       hit.size_code ? `${hit.size_code} 码` : "",
     ].filter(Boolean).join(" · ");
 
-    comparisonEl.innerHTML = "";
-    const viewIndex = { design: "01", finished: "02", dxf: "03" };
     for (const view of App.factoryViews(hit)) {
       const link = document.createElement("a");
       link.className = "detail-visual";
@@ -54,46 +48,13 @@
       img.src = view.url;
       img.alt = view.label;
       const caption = document.createElement("span");
-      caption.textContent = `${viewIndex[view.key] || ""} ${view.label}`.trim();
+      caption.textContent = view.label;
       link.append(img, caption);
       comparisonEl.appendChild(link);
     }
 
-    const handoff = App.buildDownstreamHandoffUrls(hit.spu);
-    const downloadUrl = hit.urls.dl_factory_dxf;
-
-    if (quickActionsEl) {
-      quickActionsEl.innerHTML = "";
-      if (downloadUrl) {
-        const topDl = document.createElement("a");
-        topDl.className = "detail-action-pill primary";
-        topDl.href = downloadUrl;
-        topDl.setAttribute("download", "");
-        topDl.textContent = "下载 DXF";
-        quickActionsEl.appendChild(topDl);
-      }
-      const topBot1 = document.createElement("a");
-      topBot1.className = "detail-action-pill";
-      topBot1.href = handoff.bot1;
-      topBot1.target = "_blank";
-      topBot1.rel = "noopener";
-      topBot1.title = "送往 Bot 1 2D 打版 (:8904)";
-      topBot1.textContent = "→ 04 2D版";
-      quickActionsEl.appendChild(topBot1);
-
-      const topOrch = document.createElement("a");
-      topOrch.className = "detail-action-pill accent";
-      topOrch.href = handoff.orchestrator;
-      topOrch.target = "_blank";
-      topOrch.rel = "noopener";
-      topOrch.title = "送往六阶段编排 (:8906)";
-      topOrch.textContent = "→ 06 总控";
-      quickActionsEl.appendChild(topOrch);
-
-      quickActionsEl.appendChild(findSimilarBtn);
-    }
-
     infoGrid.classList.remove("hidden");
+    const downloadUrl = hit.urls.dl_factory_dxf;
     if (downloadUrl) {
       const download = document.createElement("a");
       download.className = "dl-card-btn primary";
@@ -103,59 +64,6 @@
       downloadsEl.replaceChildren(download);
     } else {
       downloadsEl.textContent = "暂无工厂 DXF";
-    }
-
-    if (handoffWrap && handoffEl) {
-      handoffWrap.classList.remove("hidden");
-      handoffEl.innerHTML = "";
-
-      const bot1Link = document.createElement("a");
-      bot1Link.className = "dl-card-btn handoff-primary";
-      bot1Link.href = handoff.bot1;
-      bot1Link.target = "_blank";
-      bot1Link.rel = "noopener";
-      bot1Link.title = "送往 Bot 1 2D 打版 (:8904)";
-      bot1Link.setAttribute("aria-label", "送往 Bot 1 2D 打版 (:8904)");
-      bot1Link.textContent = "→ 04 2D版";
-
-      const orchLink = document.createElement("a");
-      orchLink.className = "dl-card-btn handoff-secondary";
-      orchLink.href = handoff.orchestrator;
-      orchLink.target = "_blank";
-      orchLink.rel = "noopener";
-      orchLink.title = "送往六阶段编排 (:8906)";
-      orchLink.setAttribute("aria-label", "送往六阶段编排 (:8906)");
-      orchLink.textContent = "→ 06 总控";
-
-      const copySpuBtn = document.createElement("button");
-      copySpuBtn.type = "button";
-      copySpuBtn.className = "dl-card-btn";
-      copySpuBtn.textContent = `复制 SPU (${hit.spu})`;
-      copySpuBtn.addEventListener("click", () => App.copyText(hit.spu, `已复制 SPU：${hit.spu}`));
-
-      const copyMcpBtn = document.createElement("button");
-      copyMcpBtn.type = "button";
-      copyMcpBtn.className = "dl-card-btn";
-      copyMcpBtn.textContent = "复制 MCP 调用";
-      copyMcpBtn.addEventListener("click", () => {
-        App.copyText(
-          App.buildMcpCallSnippet("pattern_search_get_garment", { spu: hit.spu }),
-          `已复制 ${hit.spu} 的 MCP 调用 JSON`
-        );
-      });
-
-      const copyBriefBtn = document.createElement("button");
-      copyBriefBtn.type = "button";
-      copyBriefBtn.className = "dl-card-btn";
-      copyBriefBtn.textContent = "复制试版单 MCP";
-      copyBriefBtn.addEventListener("click", () => {
-        App.copyText(
-          App.buildMcpCallSnippet("pattern_search_export_brief", { spus: [hit.spu], format: "md" }),
-          `已复制 ${hit.spu} 的试版单 MCP 调用 JSON`
-        );
-      });
-
-      handoffEl.append(bot1Link, orchLink, copySpuBtn, copyMcpBtn, copyBriefBtn);
     }
 
     const fc = hit.feature_comparison;
@@ -277,9 +185,7 @@
   }
 
   async function init() {
-    const params = new URLSearchParams(window.location.search);
-    App.renderHandoffBanner(handoffBanner, params);
-    const spu = params.get("spu");
+    const spu = new URLSearchParams(window.location.search).get("spu");
     try {
       let hits = App.loadResult()?.top_k || [];
       if (!hits.length || (spu && !hits.some((hit) => hit.spu === spu))) {
@@ -295,39 +201,19 @@
         return;
       }
       if (!spu) {
-        subEl.textContent = "请从搜索结果中选择一款纸样查看详情";
-        comparisonEl.innerHTML = `
-          <div class="empty-state-card">
-            <div class="empty-state-title">未指定款号 SPU</div>
-            <div class="empty-state-sub">请先在检索结果中点选款号，或返回首页按工艺特征筛选。</div>
-            <div class="empty-state-actions">
-              <a class="g-btn primary" href="/static/results.html">浏览版型库</a>
-              <a class="g-btn" href="/">返回首页</a>
-            </div>
-          </div>
-        `;
+        subEl.textContent = "请从搜索结果中选择纸样";
         return;
       }
 
       const response = await fetch(`/api/garment/${encodeURIComponent(spu)}`);
       if (response.status === 404) {
         subEl.textContent = `未找到款号 ${spu}`;
-        comparisonEl.innerHTML = `
-          <div class="empty-state-card">
-            <div class="empty-state-title">本地版型库未收录款号 ${App.escapeHtml(spu)}</div>
-            <div class="empty-state-sub">可返回版型库浏览当前已收录的 10 款工厂样版。</div>
-            <div class="empty-state-actions">
-              <a class="g-btn primary" href="/static/results.html">浏览版型库</a>
-              <a class="g-btn" href="/">返回首页</a>
-            </div>
-          </div>
-        `;
         return;
       }
       if (!response.ok) throw new Error("读取纸样失败");
       renderHit(await response.json(), []);
     } catch (_) {
-      subEl.textContent = "暂时无法读取纸样，请稍后重试";
+      subEl.textContent = "暂时无法读取纸样";
     }
   }
 

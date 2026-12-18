@@ -44,14 +44,10 @@
   const imgGrid = document.getElementById("img-grid");
   const panelEl = document.getElementById("preview-panel");
   const panelSpu = document.getElementById("panel-spu");
-  const panelSpuRow = document.getElementById("panel-spu-row");
   const panelClose = document.getElementById("panel-close");
   const panelStage = document.getElementById("panel-stage");
   const panelTags = document.getElementById("panel-tags");
   const panelActions = document.getElementById("panel-actions");
-  const panelHandoff = document.getElementById("panel-handoff");
-  const handoffBanner = document.getElementById("handoff-banner");
-  const quickPresetsBox = document.getElementById("quick-presets");
 
   function setChip(url) {
     if (url) {
@@ -110,9 +106,9 @@
     const pinned = new Set([...new Set(ids)].filter((id) => state.catalogBuckets.has(id)).slice(0, PINNED_COUNT));
     const active = new Set(state.activeBuckets);
     const focused = document.activeElement;
-    const focusedBucket = focused && focused.dataset ? focused.dataset.bucketId : null;
-    const drawerWasFocused = Boolean(focused && drawerEl.contains(focused));
-    const allWasFocused = Boolean(focused && focused.id === "clear-filters");
+    const focusedBucket = focused.dataset.bucketId;
+    const drawerWasFocused = drawerEl.contains(focused);
+    const allWasFocused = focused.id === "clear-filters";
 
     function makeBucketTag(bucket, opts) {
       const button = FeatureTags.createTag(bucket, {
@@ -173,125 +169,6 @@
         || (drawerWasFocused && !drawerEl.inert ? drawerGroups.querySelector(selector) : overflowEl.querySelector(selector));
       (replacement || moreBtn).focus({ preventScroll: true });
     }
-    syncPresetHighlight();
-  }
-
-  function syncPresetHighlight() {
-    if (!quickPresetsBox) return;
-    const currentKey = [...state.activeBuckets].sort().join(",");
-    for (const chipBtn of quickPresetsBox.querySelectorAll("[data-buckets]")) {
-      const presetKey = String(chipBtn.dataset.buckets || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .sort()
-        .join(",");
-      const isActive = Boolean(currentKey && currentKey === presetKey);
-      chipBtn.classList.toggle("is-active", isActive);
-      chipBtn.setAttribute("aria-pressed", String(isActive));
-    }
-  }
-
-  function applyQuickPreset(bucketIds) {
-    if (state.busy) return;
-    const valid = bucketIds.filter((id) => state.catalogBuckets.has(id));
-    if (!valid.length) return;
-    state.activeBuckets = valid;
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.delete("bucket");
-    nextUrl.searchParams.delete("sample");
-    for (const id of valid) nextUrl.searchParams.append("bucket", id);
-    window.history.replaceState({}, "", nextUrl.pathname + nextUrl.search);
-    refreshFocusResults();
-  }
-
-  function hydrateQuickPresets(presets) {
-    if (!quickPresetsBox) return;
-    const list = Array.isArray(presets) && presets.length
-      ? presets
-      : Array.from(quickPresetsBox.querySelectorAll("[data-buckets]")).map((el) => ({
-          id: el.dataset.preset || "",
-          label: el.textContent.trim(),
-          hint: el.title || "",
-          buckets: String(el.dataset.buckets || "").split(",").map((s) => s.trim()).filter(Boolean),
-          matched_count: null,
-        }));
-    const label = document.createElement("span");
-    label.className = "quick-presets-label";
-    label.textContent = "快捷预设";
-    const nodes = [label];
-    for (const preset of list) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "quick-preset-chip";
-      btn.dataset.preset = preset.id;
-      btn.dataset.buckets = (preset.buckets || []).join(",");
-      btn.setAttribute("aria-pressed", "false");
-      btn.title = preset.hint || preset.label;
-      btn.innerHTML = `<span>${App.escapeHtml(preset.label)}</span>` +
-        (typeof preset.matched_count === "number"
-          ? `<span class="quick-preset-count">${preset.matched_count}</span>`
-          : "");
-      btn.addEventListener("click", () => applyQuickPreset(preset.buckets || []));
-      nodes.push(btn);
-    }
-    quickPresetsBox.replaceChildren(...nodes);
-    syncPresetHighlight();
-  }
-
-  function matchOfflineBucketsForQuery(queryText) {
-    const q = String(queryText || "").trim().toLowerCase();
-    if (!q) return [];
-    const synonyms = [
-      ["半高领", "t1_neck_stand"],
-      ["立领", "t1_neck_stand"],
-      ["高领", "t1_neck_stand"],
-      ["圆领", "t1_neck_crew"],
-      ["v领", "t1_neck_v"],
-      ["翻领", "t1_neck_turn_down"],
-      ["一字领", "t1_neck_bardot"],
-      ["一字露肩", "t1_neck_bardot"],
-      ["船领", "exp_neck_N04"],
-      ["心形领", "exp_neck_N08"],
-      ["无袖", "t1_sleeve_none"],
-      ["背心", "t1_sleeve_none"],
-      ["短袖", "t1_sleeve_short"],
-      ["七分袖", "t1_sleeve_mid"],
-      ["中袖", "t1_sleeve_mid"],
-      ["造型长袖", "t1_sleeve_wrist_shaped"],
-      ["长袖", "t1_sleeve_wrist"],
-      ["斜肩", "t1_m_asym"],
-      ["露肩", "t1_m_cutout"],
-      ["抽褶", "t1_m_ruche_twist"],
-      ["针织", "exp_mat_knit"],
-      ["梭织", "exp_mat_woven"],
-      ["弹力", "exp_fit_neg_stretch"],
-      ["领襟", "t2_err_collar_placket"],
-    ];
-    const picked = [];
-    const usedSingleAxes = new Set();
-    for (const [kw, bid] of synonyms) {
-      if (!q.includes(kw)) continue;
-      const bucket = state.catalogBuckets.get(bid);
-      if (!bucket || bucket.corpus_count <= 0) continue;
-      if (bucket.axis_mode === "single") {
-        if (usedSingleAxes.has(bucket.axis_id)) continue;
-        usedSingleAxes.add(bucket.axis_id);
-      }
-      if (!picked.includes(bid)) picked.push(bid);
-    }
-    if (!picked.length) {
-      for (const bucket of state.catalogBuckets.values()) {
-        if (bucket.corpus_count <= 0) continue;
-        const lbl = (bucket.short_label_zh || "").toLowerCase();
-        if (lbl.length >= 2 && q.includes(lbl)) {
-          if (bucket.axis_mode === "single" && usedSingleAxes.has(bucket.axis_id)) continue;
-          if (bucket.axis_mode === "single") usedSingleAxes.add(bucket.axis_id);
-          picked.push(bucket.bucket_id);
-        }
-      }
-    }
-    return picked;
   }
 
   function renderAgentHcBar(res) {
@@ -399,27 +276,6 @@
   function renderGrid() {
     imgGrid.innerHTML = "";
     const hits = (state.result && state.result.top_k) || [];
-    if (!hits.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state-card";
-      empty.innerHTML = `
-        <div class="empty-state-title">暂无符合当前筛选条件的纸样</div>
-        <div class="empty-state-sub">可以清除筛选条件查看全部版型，或点击上方「快捷预设」直接匹配本地工厂样版。</div>
-        <div class="empty-state-actions">
-          <button type="button" class="g-btn primary" data-empty-reset>清除筛选并查看全部</button>
-          <a class="g-btn" href="/">返回首页</a>
-        </div>
-      `;
-      const resetBtn = empty.querySelector("[data-empty-reset]");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-          state.activeBuckets = [];
-          refreshFocusResults();
-        });
-      }
-      imgGrid.appendChild(empty);
-      return;
-    }
     for (const hit of hits) {
       const tile = document.createElement("article");
       tile.className = "img-tile" + (state.selectedSpu === hit.spu ? " selected" : "");
@@ -446,24 +302,14 @@
       const meta = document.createElement("div");
       meta.className = "tile-meta";
       meta.innerHTML = `
-        <span class="tile-title" title="${App.escapeHtml(hit.title || hit.spu)}">${App.escapeHtml(hit.title || (hit.tags || []).join(" · "))}</span>
-        <span class="tile-meta-right">
-          <button type="button" class="tile-copy-spu" data-copy-spu="${App.escapeHtml(hit.spu)}" title="复制款号 ${App.escapeHtml(hit.spu)}">${App.escapeHtml(hit.spu)}</button>
-          <a class="tile-detail" href="/static/garment.html?spu=${encodeURIComponent(hit.spu)}"
-             aria-label="查看 ${App.escapeHtml(hit.title || hit.spu)} 详情">详情</a>
-        </span>
+        <span class="tile-title">${App.escapeHtml(hit.title || (hit.tags || []).join(" · "))}</span>
+        <a class="tile-detail" href="/static/garment.html?spu=${encodeURIComponent(hit.spu)}"
+           aria-label="查看 ${App.escapeHtml(hit.title || hit.spu)} 详情">详情</a>
       `;
-      const copyBtn = meta.querySelector("[data-copy-spu]");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          App.copyText(hit.spu, `已复制 SPU：${hit.spu}`);
-        });
-      }
       tile.appendChild(meta);
 
       tile.addEventListener("click", (event) => {
-        if (!event.target.closest("a") && !event.target.closest("button")) selectHit(hit);
+        if (!event.target.closest("a")) selectHit(hit);
       });
       imgGrid.appendChild(tile);
     }
@@ -476,66 +322,17 @@
     renderGrid();
 
     panelSpu.textContent = hit.title || (hit.tags || []).join(" · ");
-    if (panelSpuRow) {
-      panelSpuRow.innerHTML = "";
-      const code = document.createElement("code");
-      code.className = "panel-spu-code";
-      code.textContent = hit.spu;
-
-      const copySpuBtn = document.createElement("button");
-      copySpuBtn.type = "button";
-      copySpuBtn.className = "p-mini-btn";
-      copySpuBtn.textContent = "复制 SPU";
-      copySpuBtn.addEventListener("click", () => App.copyText(hit.spu, `已复制 SPU：${hit.spu}`));
-
-      const copyMcpBtn = document.createElement("button");
-      copyMcpBtn.type = "button";
-      copyMcpBtn.className = "p-mini-btn";
-      copyMcpBtn.textContent = "复制 MCP 调用";
-      copyMcpBtn.addEventListener("click", () => {
-        App.copyText(
-          App.buildMcpCallSnippet("pattern_search_get_garment", { spu: hit.spu }),
-          `已复制 ${hit.spu} 的 MCP 调用 JSON`
-        );
-      });
-
-      panelSpuRow.append(code, copySpuBtn, copyMcpBtn);
-    }
     panelTags.textContent = (hit.tags || []).join(" · ") + (hit.block_count ? ` · ${hit.block_count} 片裁片` : "");
 
     const views = App.factoryViews(hit);
-    const designView = views.find((v) => v.key === "design");
-    const finishedView = views.find((v) => v.key === "finished");
-    const dxfView = views.find((v) => v.key === "dxf");
-    if (designView && finishedView && dxfView) {
-      panelStage.classList.remove("film-host");
-      const ordered =
-        state.activeView === "finished"
-          ? [finishedView, designView, dxfView]
-          : state.activeView === "dxf"
-            ? [dxfView, designView, finishedView]
-            : [designView, finishedView, dxfView];
-      panelStage.innerHTML = `
-        <div class="panel-triptych">
-          ${ordered.map((v, idx) => `
-            <a class="panel-triptych-cell ${idx === 0 ? "is-main" : ""} ${v.key === "dxf" ? "is-dxf is-contain" : v.contain ? "is-contain" : ""}"
-               href="${v.url}" target="_blank" rel="noopener" title="${App.escapeHtml(v.label)}">
-              <img src="${v.url}" alt="${App.escapeHtml(v.label)}" decoding="async" />
-              <span class="panel-triptych-cap">${App.escapeHtml(v.label)}</span>
-            </a>
-          `).join("")}
-        </div>
-      `;
-    } else {
-      const initIdx = Math.max(0, views.findIndex((v) => v.key === state.activeView));
-      App.mountFilmstripGlide(panelStage, views, {
-        initialIndex: initIdx,
-        slideWidthRatio: 0.76,
-        gap: 12,
-        resetOnLeave: false,
-        wheel: true,
-      });
-    }
+    const initIdx = Math.max(0, views.findIndex((v) => v.key === state.activeView));
+    App.mountFilmstripGlide(panelStage, views, {
+      initialIndex: initIdx,
+      slideWidthRatio: 0.76,
+      gap: 12,
+      resetOnLeave: false,
+      wheel: true,
+    });
 
     panelActions.innerHTML = "";
     const detailLink = document.createElement("a");
@@ -544,17 +341,7 @@
     detailLink.textContent = "查看详情 ↗";
     panelActions.appendChild(detailLink);
 
-    if (hit.urls.dl_factory_dxf) panelActions.appendChild(makePanelDl("下载 DXF", hit.urls.dl_factory_dxf));
-
-    if (panelHandoff) {
-      const handoff = App.buildDownstreamHandoffUrls(hit.spu);
-      panelHandoff.innerHTML = `
-        <div class="panel-handoff-links">
-          <a class="p-action handoff" href="${handoff.bot1}" target="_blank" rel="noopener" title="送往 Bot 1 2D 打版 (:8904)" aria-label="送往 Bot 1 2D 打版 (:8904)">→ 04 2D版</a>
-          <a class="p-action handoff-accent" href="${handoff.orchestrator}" target="_blank" rel="noopener" title="送往六阶段编排 (:8906)" aria-label="送往六阶段编排 (:8906)">→ 06 总控</a>
-        </div>
-      `;
-    }
+    if (hit.urls.dl_factory_dxf) panelActions.appendChild(makePanelDl("下载工厂 DXF", hit.urls.dl_factory_dxf));
   }
 
   function makePanelDl(label, href) {
@@ -645,24 +432,14 @@
       statsEl.textContent = "检索未完成";
       renderSemanticRibbon(state.result || {});
       imgGrid.innerHTML = `
-        <div class="error-state-card">
-          <div class="empty-state-title">在线 AI 网关暂不可用，本次搜版未完成</div>
-          <div class="empty-state-sub">可点击下方按钮重试，或使用上方「快捷预设」与 12 轴工艺标签进行本地零 LLM 离线检索。</div>
-          <div class="empty-state-actions">
-            <button type="button" id="retry-search-btn" class="g-btn primary">重新匹配</button>
-            <button type="button" id="offline-fallback-btn" class="g-btn">浏览全部本地版型</button>
-          </div>
+        <div style="grid-column:1/-1;padding:36px 24px;text-align:center;background:#F8F9FA;border:1px solid #EBECEF;border-radius:16px;">
+          <div style="font-size:15px;font-weight:600;color:#202124;margin-bottom:8px;">网络波动，本次搜版未完成</div>
+          <div style="font-size:13px;color:#5F6368;margin-bottom:16px;">可点击下方按钮重试，或直接点上方版型与避坑图标按特征浏览</div>
+          <button type="button" id="retry-search-btn" class="g-btn primary">重新匹配</button>
         </div>
       `;
       const retryBtn = document.getElementById("retry-search-btn");
       if (retryBtn) retryBtn.addEventListener("click", () => executeSearch(track || "track_b_hybrid"));
-      const fallbackBtn = document.getElementById("offline-fallback-btn");
-      if (fallbackBtn) {
-        fallbackBtn.addEventListener("click", () => {
-          state.activeBuckets = [];
-          refreshFocusResults();
-        });
-      }
     } finally {
       state.busy = false;
       loadingGrid.classList.add("hidden");
@@ -733,33 +510,14 @@
     }
   });
 
-  async function runOfflineSpuSearch(spu) {
-    state.querySpu = spu;
-    setChip(`/api/photo/${encodeURIComponent(spu)}?kind=design`);
-    statsEl.textContent = `正在离线检索与 ${spu} 相似的版型…`;
-    const resp = await fetch("/api/search-by-feature", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: { spu },
-        top_k: 12,
-      }),
-    });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || "离线款号检索失败");
-    setSearchResult(data);
-  }
-
   async function init() {
     const params = new URLSearchParams(window.location.search);
-    App.renderHandoffBanner(handoffBanner, params);
     const pending = App.popPendingQuery();
     const boot = await App.fetchBootstrap();
     state.catalogAxes = boot.feature_axes;
     state.sourcePillars = boot.source_pillars || {};
     state.catalogBuckets = new Map(boot.feature_buckets.map((bucket) => [bucket.bucket_id, bucket]));
     state.initialRecommendations = boot.initial_result.top_relevant_buckets;
-    hydrateQuickPresets(boot.quick_presets);
 
     if (pending) {
       textInput.value = pending.query_text || "";
@@ -776,51 +534,10 @@
       return;
     }
 
-    const rawBuckets = [
-      ...params.getAll("bucket"),
-      ...(params.get("buckets") ? params.get("buckets").split(",") : []),
-    ]
-      .map((id) => id.replace(/^bucket:/, "").trim())
-      .filter((id) => state.catalogBuckets.has(id));
-    if (rawBuckets.length) {
-      state.activeBuckets = [...new Set(rawBuckets)];
+    const requestedBucket = state.catalogBuckets.get(params.get("bucket"));
+    if (requestedBucket) {
+      state.activeBuckets = [requestedBucket.bucket_id];
       await refreshFocusResults();
-      return;
-    }
-
-    const spuParam = (params.get("spu") || "").trim();
-    const qParam = (params.get("q") || "").trim();
-    const modeParam = (params.get("mode") || "").trim();
-    if (qParam) textInput.value = qParam;
-
-    if (spuParam) {
-      const checkResp = await fetch(`/api/garment/${encodeURIComponent(spuParam)}`).catch(() => null);
-      if (checkResp && checkResp.ok) {
-        await runOfflineSpuSearch(spuParam);
-        return;
-      }
-      App.toast(`本地样例库中未找到款号 ${spuParam}，已展示全部版型`);
-    }
-
-    if (qParam) {
-      if (/^[A-Z0-9]{8,16}$/i.test(qParam)) {
-        const upperSpu = qParam.toUpperCase();
-        const checkResp = await fetch(`/api/garment/${encodeURIComponent(upperSpu)}`).catch(() => null);
-        if (checkResp && checkResp.ok) {
-          await runOfflineSpuSearch(upperSpu);
-          return;
-        }
-      }
-      const matchedBuckets = matchOfflineBucketsForQuery(qParam);
-      if (matchedBuckets.length) {
-        state.activeBuckets = matchedBuckets;
-        await refreshFocusResults();
-        if (state.result && (state.result.top_k || []).length > 0) {
-          return;
-        }
-        state.activeBuckets = [];
-      }
-      await executeSearch(modeParam === "visual" ? "track_a_visual_gt" : "track_b_hybrid");
       return;
     }
 

@@ -299,7 +299,6 @@ window.SewProofFeatureTags = (() => {
 
     function renderBody() {
       const q = (st.query || "").toLowerCase();
-      captionEl.classList.toggle("has-query", Boolean(q));
       if (q) {
         const matchedAxes = [];
         let matchedCount = 0;

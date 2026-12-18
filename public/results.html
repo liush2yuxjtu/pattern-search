@@ -4,41 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>检索结果 · 纸样搜</title>
-  <script src="/static/atelier-theme.js"></script>
-  <link rel="stylesheet" href="/static/vendor/atelier-tokens.css" />
   <link rel="stylesheet" href="/static/app.css" />
-  <link rel="stylesheet" href="/static/atelier-theme.css" />
 </head>
 <body>
-  <header class="at-studio-bar">
-    <div class="at-rail-left">
-      <a class="at-studio-brand" href="/" title="Atelier Suite · 02 · pattern-search">
-        <span class="at-brand-dot" aria-hidden="true"></span>
-        <span>ATELIER</span>
-        <span class="sr-only">Atelier Suite 02 · pattern-search</span>
-      </a>
-      <span class="at-rail-sep" aria-hidden="true"></span>
-      <nav class="at-suite-nav" aria-label="Atelier Suite 跨应用导航">
-        <a class="at-suite-link" href="http://127.0.0.1:8900" title="00 Hub">00 Hub</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8901" title="01 Atelier Gate">01 澄清</a>
-        <a class="at-suite-link is-active" href="http://127.0.0.1:8902" aria-current="page" title="02 Pattern Search">02 搜版</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8903" title="03 ET2CLO">03 ET</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8904" title="04 Design2CLO Pattern">04 2D版</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8905" title="05 CLO Pattern2Garment">05 裁判</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8906" title="06 Design2CLO Garment">06 总控</a>
-      </nav>
-    </div>
-    <div class="at-studio-controls">
-      <span class="sr-only">Human · HTTP</span>
-      <span class="at-studio-webmcp" role="status" data-at-webmcp title="Human · HTTP · WebMCP">● 6</span>
-      <button class="at-mcp-toggle" type="button" aria-expanded="false" aria-controls="at-mcp-drawer" data-at-mcp-toggle title="MCP 与 WebMCP 实时检查器">MCP</button>
-      <button class="at-theme-toggle" type="button" aria-pressed="false" aria-label="切换明暗主题" title="切换明暗主题" data-at-theme-toggle hidden>◐</button>
-    </div>
-  </header>
-  <section class="at-mcp-drawer" id="at-mcp-drawer" aria-label="MCP 与 WebMCP 实时检查器" hidden></section>
-
   <header class="results-header">
-    <div class="handoff-banner hidden" id="handoff-banner" role="status"></div>
     <div class="results-bar-row">
       <a href="/" class="wordmark" aria-label="返回首页">
         <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
@@ -55,19 +24,19 @@
             type="text"
             id="query-text"
             class="g-text-input"
-            placeholder="输入款式、款号或拖入设计图…"
+            placeholder="输入款式或工艺要求，或拖入设计图…"
             autocomplete="off"
           />
 
           <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
           <button type="button" class="g-icon-btn lens-btn" id="lens-btn" title="上传设计图">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
               <circle cx="12" cy="13" r="3.2"></circle>
             </svg>
           </button>
           <button type="submit" class="g-icon-btn" id="search-btn" aria-label="搜索">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.5-3.5"></path>
             </svg>
@@ -75,31 +44,12 @@
         </div>
       </form>
 
-      <div class="g-tabs" id="view-tabs" role="group" aria-label="显示资料">
-        <button type="button" class="g-tab active" data-view="design" aria-pressed="true">设计图</button>
-        <button type="button" class="g-tab" data-view="finished" aria-pressed="false">车胚</button>
-        <button type="button" class="g-tab" data-view="dxf" aria-pressed="false">DXF</button>
-      </div>
-
       <div class="header-right">
-        <button type="button" class="mini-btn" id="visual-search-btn" title="仅按图像视觉重搜">仅看图</button>
         <button type="button" class="mini-btn hidden" id="export-md-btn">导出试版单</button>
-        <div class="g-stats" id="g-stats" role="status"></div>
       </div>
     </div>
 
     <div class="results-filters">
-      <div class="results-strip-row">
-        <div class="quick-presets results-presets" id="quick-presets" role="group" aria-label="一键快捷筛选预设">
-          <button type="button" class="quick-preset-chip" data-preset="stand_sleeveless" data-buckets="t1_neck_stand,t1_sleeve_none">半高领 · 无袖</button>
-          <button type="button" class="quick-preset-chip" data-preset="crew_tops" data-buckets="t1_neck_crew">圆领上衣</button>
-          <button type="button" class="quick-preset-chip" data-preset="shaped_long_sleeve" data-buckets="t1_sleeve_wrist_shaped">造型长袖</button>
-          <button type="button" class="quick-preset-chip" data-preset="stretch_knit" data-buckets="exp_fit_neg_stretch,exp_mat_knit">弹力针织</button>
-          <button type="button" class="quick-preset-chip" data-preset="clo3d_collar_pitfall" data-buckets="t2_err_collar_placket">领襟避坑</button>
-          <button type="button" class="quick-preset-chip" data-preset="cutout_design" data-buckets="t1_m_cutout">露肩挖空</button>
-        </div>
-      </div>
-
       <section class="semantic-ribbon hidden" id="semantic-ribbon" aria-label="按版型特征筛选">
         <div id="pinned-filters"></div>
         <button type="button" class="feature-tag more-filters" id="more-filters"
@@ -114,9 +64,19 @@
       </div>
       <p class="feature-warning hidden" id="feature-warning" role="status">暂无直接匹配的参考版型，建议按工艺要求重新起版</p>
     </div>
+
+    <div class="g-tabs-row">
+      <div class="g-tabs" id="view-tabs" role="group" aria-label="显示资料">
+        <button type="button" class="g-tab active" data-view="design" aria-pressed="true">设计图</button>
+        <button type="button" class="g-tab" data-view="finished" aria-pressed="false">车胚实拍</button>
+        <button type="button" class="g-tab" data-view="dxf" aria-pressed="false">DXF 纸样</button>
+      </div>
+      <button type="button" class="g-tab" id="visual-search-btn">仅看图重搜</button>
+      <div class="g-stats" id="g-stats" role="status"></div>
+    </div>
   </header>
 
-  <!-- 主结果区 + 右侧大图三联预览栏 -->
+  <!-- 主结果区 + 右侧预览栏 -->
   <main class="results-workspace" id="workspace">
     <div>
       <div class="img-grid hidden" id="loading-grid">
@@ -135,10 +95,8 @@
       </div>
       <div class="panel-stage" id="panel-stage"></div>
       <div class="panel-body">
-        <div class="panel-spu-row" id="panel-spu-row"></div>
         <div class="panel-tags" id="panel-tags"></div>
         <div class="panel-actions" id="panel-actions"></div>
-        <div class="panel-handoff" id="panel-handoff"></div>
       </div>
     </aside>
   </main>

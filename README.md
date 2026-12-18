@@ -24,10 +24,6 @@ cp .env.example .env
 - **离线零 Key 模式**：12 轴标签筛选、4 组首页示例、10 款完整详情页、正向高对比度 DXF 预览、原版 DXF 下载与试版参考单导出均可直接运行。
 - **在线 AI 搜版模式**：在 `.env` 中填入 `VERCEL_AI_GATEWAY_API_KEY` 后，可上传任意新设计图或输入自由文本需求调用实时视觉/工艺解析。
 
-## 本地回归验收
-
-运行 `python3 evals/run_evals.py`。验收使用 Python 3.10+、Node 18+ 和随附语料。结果写入 [evals/latest_receipt.json](evals/latest_receipt.json)。主题与 Human 和 LLM 共用的工具契约见 [DESIGN.md](DESIGN.md)。
-
 ## 内置 10 款样例清单
 
 `LMZ2186G3QMY`、`YHZ1502D6ZYW`、`CNZ1151C5QYJ`、`MYZ0829A5XYS`、`ZMZ0396G7SWL`、`MYZ0694H1WJJ`、`FUZ1042J1YYT`、`FUZ1130I9QFR`、`GLZ2077J5CSY`、`MDA2196H8Y`（覆盖 12 轴下 140 个活跃标签与全部 11 类 CLO3D 试版避坑规则）。

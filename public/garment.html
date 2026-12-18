@@ -4,82 +4,53 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>纸样详情 · 纸样搜</title>
-  <script src="/static/atelier-theme.js"></script>
-  <link rel="stylesheet" href="/static/vendor/atelier-tokens.css" />
   <link rel="stylesheet" href="/static/app.css" />
-  <link rel="stylesheet" href="/static/atelier-theme.css" />
 </head>
 <body>
-  <header class="at-studio-bar">
-    <div class="at-rail-left">
-      <a class="at-studio-brand" href="/" title="Atelier Suite · 02 · pattern-search">
-        <span class="at-brand-dot" aria-hidden="true"></span>
-        <span>ATELIER</span>
-        <span class="sr-only">Atelier Suite 02 · pattern-search</span>
+  <header class="results-header" style="padding-bottom: 12px;">
+    <div class="results-bar-row">
+      <a href="/" class="wordmark" aria-label="返回首页">
+        <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
       </a>
-      <span class="at-rail-sep" aria-hidden="true"></span>
-      <nav class="at-suite-nav" aria-label="Atelier Suite 跨应用导航">
-        <a class="at-suite-link" href="http://127.0.0.1:8900" title="00 Hub">00 Hub</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8901" title="01 Atelier Gate">01 澄清</a>
-        <a class="at-suite-link is-active" href="http://127.0.0.1:8902" aria-current="page" title="02 Pattern Search">02 搜版</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8903" title="03 ET2CLO">03 ET</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8904" title="04 Design2CLO Pattern">04 2D版</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8905" title="05 CLO Pattern2Garment">05 裁判</a>
-        <a class="at-suite-link" href="http://127.0.0.1:8906" title="06 Design2CLO Garment">06 总控</a>
-      </nav>
-    </div>
-    <div class="at-studio-controls">
-      <span class="sr-only">Human · HTTP</span>
-      <span class="at-studio-webmcp" role="status" data-at-webmcp title="Human · HTTP · WebMCP">● 6</span>
-      <button class="at-mcp-toggle" type="button" aria-expanded="false" aria-controls="at-mcp-drawer" data-at-mcp-toggle title="MCP 与 WebMCP 实时检查器">MCP</button>
-      <button class="at-theme-toggle" type="button" aria-pressed="false" aria-label="切换明暗主题" title="切换明暗主题" data-at-theme-toggle hidden>◐</button>
+      <a href="/static/results.html" class="mini-btn">← 返回结果</a>
+      <div class="header-right">
+        <button type="button" class="mini-btn hidden" id="find-similar-btn">以这款再搜相似版</button>
+      </div>
     </div>
   </header>
-  <section class="at-mcp-drawer" id="at-mcp-drawer" aria-label="MCP 与 WebMCP 实时检查器" hidden></section>
 
   <main class="detail-shell">
-    <div class="handoff-banner hidden" id="handoff-banner" role="status"></div>
-
-    <div class="detail-topbar">
-      <div class="detail-heading">
-        <a href="/static/results.html" class="detail-action-pill">← 版型库</a>
-        <h1 class="detail-spu" id="detail-spu">纸样详情</h1>
-        <p class="detail-sub" id="detail-sub" role="status">正在读取…</p>
-      </div>
-      <div class="detail-quick-actions" id="detail-quick-actions">
-        <button type="button" class="detail-action-pill hidden" id="find-similar-btn">搜相似版</button>
-      </div>
+    <div class="detail-heading">
+      <h1 class="detail-spu" id="detail-spu">纸样详情</h1>
+      <p class="detail-sub" id="detail-sub" role="status">正在读取纸样…</p>
     </div>
 
     <section class="detail-comparison" id="detail-comparison" aria-label="版型对照"></section>
 
     <div class="detail-grid hidden" id="detail-grid">
       <div class="detail-rail">
-        <div class="detail-card is-wide">
-          <div class="rail-block-title">工厂 DXF 与下游交接</div>
-          <div class="detail-handoff-grid" id="detail-downloads"></div>
-          <div id="detail-handoff-wrap" class="hidden">
-            <div class="detail-handoff-grid" id="detail-handoff"></div>
-          </div>
+        <div>
+          <div class="rail-block-title">版型文件下载</div>
+          <div class="detail-dl-grid" id="detail-downloads"></div>
         </div>
 
-        <div id="detail-expert-wrap" class="detail-card hidden">
-          <div class="rail-block-title">实测规格与专家标签</div>
-          <p class="expert-quant-line hidden" id="detail-expert-quant"></p>
-          <div class="chip-wrap" id="detail-expert"></div>
-        </div>
-
-        <div id="detail-risks-wrap" class="detail-card hidden">
-          <div class="rail-block-title">CLO3D 试版避坑</div>
-          <div class="chip-wrap" id="detail-risks"></div>
-        </div>
-
-        <div id="detail-deltas-wrap" class="detail-card hidden">
+        <div id="detail-deltas-wrap" class="hidden">
           <div class="rail-block-title">参考改版点</div>
           <div class="chip-wrap" id="detail-deltas"></div>
         </div>
 
-        <div id="detail-pieces-wrap" class="detail-card hidden">
+        <div id="detail-expert-wrap" class="hidden">
+          <div class="rail-block-title">专家规范实证（V1.0 档案与纸样）</div>
+          <p class="expert-quant-line hidden" id="detail-expert-quant"></p>
+          <div class="chip-wrap" id="detail-expert"></div>
+        </div>
+
+        <div id="detail-risks-wrap" class="hidden">
+          <div class="rail-block-title">CLO3D 试版避坑</div>
+          <div class="chip-wrap" id="detail-risks"></div>
+        </div>
+
+        <div id="detail-pieces-wrap" class="hidden">
           <div class="rail-block-title">裁片清单</div>
           <div class="chip-wrap" id="detail-pieces"></div>
         </div>
