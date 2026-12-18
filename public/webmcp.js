@@ -179,9 +179,13 @@
     }
   }
 
+  function startWebMCP() {
+    return initWebMCP().finally(() => document.dispatchEvent(new Event("patternsearch:webmcp-ready")));
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initWebMCP, { once: true });
+    document.addEventListener("DOMContentLoaded", startWebMCP, { once: true });
   } else {
-    initWebMCP();
+    startWebMCP();
   }
 })();

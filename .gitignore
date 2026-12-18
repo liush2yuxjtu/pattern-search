@@ -20,6 +20,7 @@ datasets/custom*/
 datasets/full*/
 
 # Runtime logs & temporary artifacts
+evals/.pattern-search-eval-*/
 artifacts/
 logs/
 *.log

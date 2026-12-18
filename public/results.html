@@ -4,9 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>检索结果 · 纸样搜</title>
+  <script src="/static/atelier-theme.js"></script>
+  <link rel="stylesheet" href="/static/vendor/atelier-tokens.css" />
   <link rel="stylesheet" href="/static/app.css" />
+  <link rel="stylesheet" href="/static/atelier-theme.css" />
 </head>
 <body>
+  <header class="at-studio-bar">
+    <a class="at-studio-brand" href="/">
+      <span>Atelier Suite</span><span class="at-studio-id">02 · pattern-search</span>
+    </a>
+    <div class="at-studio-controls">
+      <span>Human · HTTP</span>
+      <span class="at-studio-webmcp" role="status" data-at-webmcp>WebMCP</span>
+      <button class="at-theme-toggle" type="button" aria-pressed="false" data-at-theme-toggle hidden>深色模式</button>
+    </div>
+  </header>
   <header class="results-header">
     <div class="results-bar-row">
       <a href="/" class="wordmark" aria-label="返回首页">
@@ -36,7 +49,7 @@
             </svg>
           </button>
           <button type="submit" class="g-icon-btn" id="search-btn" aria-label="搜索">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.5-3.5"></path>
             </svg>

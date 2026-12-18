@@ -888,14 +888,14 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, build_status_payload())
             return
 
-        if path == "/":
-            html_file = PUBLIC_DIR / "index.html"
+        if path in ("/", "/results.html", "/garment.html"):
+            html_file = PUBLIC_DIR / (path[1:] or "index.html")
             self._send_bytes(HTTPStatus.OK, html_file.read_bytes(), "text/html; charset=utf-8", {"Cache-Control": "no-cache"})
             return
 
         if path.startswith("/static/"):
             rel = path[len("/static/"):]
-            if "/" in rel or "\\" in rel or ".." in rel:
+            if rel != "vendor/atelier-tokens.css" and ("/" in rel or "\\" in rel or ".." in rel):
                 self._send_json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
                 return
             target = PUBLIC_DIR / rel
@@ -1153,7 +1153,7 @@ def main() -> None:
     elif args.ttl_hours is not None and args.ttl_hours > 0:
         expires_dt = started_dt + timedelta(hours=args.ttl_hours)
 
-    lan_ip = detect_lan_ip()
+    lan_ip = detect_lan_ip() if args.host == "0.0.0.0" else None
     RUNTIME_META.update({
         "started_at": started_dt.isoformat(timespec="seconds"),
         "expires_at": expires_dt.isoformat(timespec="seconds") if expires_dt else None,

@@ -1,0 +1,237 @@
+/* Atelier aliases for the existing searches, filters, and specimen views. */
+:root {
+  color-scheme: light;
+  --bg: var(--at-bg-canvas);
+  --bg-soft: var(--at-surface-subtle);
+  --surface: var(--at-surface);
+  --ink: var(--at-ink);
+  --ink-secondary: var(--at-ink-muted);
+  --ink-muted: var(--at-ink-muted);
+  --line: var(--at-border-strong);
+  --line-soft: var(--at-border);
+  --g-blue: var(--at-action);
+  --g-blue-soft: var(--at-action-soft);
+  --g-green-soft: var(--at-pass-soft);
+  --amber: var(--at-warn);
+  --amber-soft: var(--at-warn-soft);
+  --red-soft: var(--at-fail-soft);
+  --shadow-card: var(--at-shadow-card);
+  --action-text: #fff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --action-text: var(--at-bg-canvas);
+  --shadow-bar: var(--at-shadow-card);
+  --shadow-bar-hover: var(--at-shadow-card);
+}
+
+html, body {
+  font-family: var(--at-font-body);
+}
+
+.at-studio-bar,
+.at-studio-brand,
+.at-studio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.at-studio-bar {
+  justify-content: space-between;
+  padding: 6px clamp(12px, 3vw, 26px);
+  border-bottom: 1px solid var(--at-border);
+  background: var(--at-surface);
+  color: var(--at-ink);
+  font-size: var(--at-text-sm);
+}
+
+.at-studio-brand {
+  font-weight: 650;
+}
+
+.at-studio-brand:hover {
+  text-decoration: underline;
+}
+
+.at-studio-id {
+  padding: 2px 7px;
+  border-inline-start: 2px solid var(--at-accent);
+  border-radius: var(--at-radius-sm);
+  background: var(--at-accent-soft);
+  font-family: var(--at-font-mono);
+}
+
+.at-studio-controls {
+  color: var(--at-ink-muted);
+}
+
+.at-studio-webmcp,
+.at-theme-toggle {
+  padding: 3px 8px;
+  border: 1px solid var(--at-border-strong);
+  border-radius: var(--at-radius-pill);
+  background: var(--at-surface-subtle);
+  color: var(--at-ink);
+}
+
+.at-studio-webmcp[data-state="registered"] {
+  border-color: var(--at-pass);
+  background: var(--at-pass-soft);
+}
+
+.at-studio-webmcp[data-state="bridge"],
+.at-theme-toggle[aria-pressed="true"] {
+  border-color: var(--at-action);
+  background: var(--at-action-soft);
+}
+
+.at-studio-webmcp[data-state="unavailable"] {
+  border-color: var(--at-warn);
+  background: var(--at-warn-soft);
+}
+
+.at-theme-toggle {
+  min-height: 28px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.at-theme-toggle:hover {
+  border-color: var(--at-action);
+}
+
+.at-theme-toggle:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.at-studio-bar :focus-visible,
+.feature-tag:focus-visible {
+  outline: 2px solid var(--at-action);
+  outline-offset: 2px;
+}
+
+.results-header,
+.g-pill,
+.mini-btn,
+.source-tab,
+.source-search,
+.feature-tag,
+.agent-hc-pill,
+.dl-card-btn {
+  background: var(--surface);
+}
+
+.g-btn,
+.g-icon-btn:hover,
+.more-filters,
+.feature-tag.is-zero,
+.agent-hc-bar {
+  background: var(--bg-soft);
+}
+
+.g-btn,
+.feature-tag {
+  color: var(--ink);
+}
+
+.g-btn:hover {
+  border-color: var(--line);
+}
+
+.g-text-input::placeholder,
+.feature-count {
+  color: var(--ink-muted);
+}
+
+#search-btn {
+  color: var(--g-blue);
+}
+
+.more-filters[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+.source-tab[data-pillar="statistical_jev"] .source-tab-dot {
+  background: var(--g-blue);
+}
+
+.source-tab[aria-selected="true"][data-pillar="statistical_jev"] {
+  border-color: var(--g-blue);
+  background: var(--g-blue);
+}
+
+.source-tab[aria-selected="true"][data-pillar="statistical_jev"] .source-tab-dot {
+  background: currentColor;
+}
+
+.g-btn.primary,
+.g-btn.primary:hover,
+.dl-card-btn.primary,
+.source-tab[aria-selected="true"][data-pillar="statistical_jev"] {
+  color: var(--action-text);
+}
+
+.g-btn.primary:hover,
+.dl-card-btn.primary:hover {
+  background: var(--at-action-hover);
+  border-color: var(--at-action-hover);
+}
+
+.feature-warning {
+  color: var(--at-fail);
+}
+
+.agent-hc-dot {
+  background: var(--at-pass);
+}
+
+.temp-expiry-banner,
+.delta-pill {
+  color: var(--ink);
+}
+
+.temp-expiry-banner {
+  border-bottom-color: var(--at-warn);
+}
+
+.temp-expiry-dot {
+  background: var(--at-warn);
+}
+
+.temp-expiry-banner.is-expired {
+  border-bottom-color: var(--at-fail);
+  color: var(--ink);
+}
+
+.temp-expiry-banner.is-expired .temp-expiry-dot {
+  background: var(--at-fail);
+}
+
+.delta-pill.ok {
+  color: var(--at-pass);
+}
+
+.risk-pill {
+  border-color: var(--at-warn);
+  background: var(--at-warn-soft);
+  color: var(--ink);
+}
+
+/* Retain the axis hues on the dark canvas and on selected tags. */
+:root[data-theme="dark"] :is(.feature-axis-heading, .feature-tag:not([aria-pressed="true"]) :is(.feature-icon, .tag-code)) {
+  color: var(--at-ink-muted);
+  color: color-mix(in srgb, var(--axis-ink, var(--at-action)), var(--at-ink));
+}
+
+:root[data-theme="dark"] .feature-tag:not([aria-pressed="true"]):hover {
+  background: var(--at-surface-subtle);
+  border-color: var(--at-action);
+}
+
+:root[data-theme="dark"] .skeleton-tile {
+  background-image: linear-gradient(110deg, var(--at-surface) 8%, var(--at-surface-subtle) 18%, var(--at-surface) 33%);
+}
