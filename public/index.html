@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>纸样搜 · 以图找版（SewProof）</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="landing-shell">
+    <nav class="landing-nav">
+      <a href="/static/results.html">浏览版型库</a>
+    </nav>
+
+    <main class="landing-main">
+      <div class="hero-brand">
+        <div class="wordmark" id="hero-wordmark">
+          <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
+        </div>
+      </div>
+
+      <form class="g-search-form" id="search-form">
+        <div class="g-pill" id="search-pill">
+          <button type="submit" class="g-icon-btn" aria-label="搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+
+          <div class="g-query-chip hidden" id="query-chip">
+            <img id="query-chip-img" alt="设计图" />
+            <button type="button" id="query-chip-clear" aria-label="清除图片">×</button>
+          </div>
+
+          <input
+            type="text"
+            id="query-text"
+            class="g-text-input"
+            aria-label="描述款式"
+            placeholder="描述款式或上传设计图"
+            autocomplete="off"
+            autofocus
+          />
+
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
+          <button type="button" class="g-icon-btn lens-btn" id="lens-btn" title="上传、拖入或粘贴设计图">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3.2"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="landing-buttons">
+          <button type="submit" class="g-btn primary" id="btn-semantic">搜相似纸样</button>
+          <button type="button" class="g-btn" id="btn-visual">仅看图搜版</button>
+        </div>
+      </form>
+
+      <nav class="feature-groups landing-ribbon hidden" id="landing-ribbon" aria-label="按版型特征浏览"></nav>
+      <div class="lens-samples" id="lens-samples"></div>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/shared.js"></script>
+  <script src="/static/feature-icons.js"></script>
+  <script src="/static/landing.js"></script>
+</body>
+</html>

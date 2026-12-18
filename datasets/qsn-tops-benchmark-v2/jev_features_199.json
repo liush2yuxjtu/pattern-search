@@ -1,0 +1,1212 @@
+{
+  "schema_version": "sewproof.jev_feature_index.v1",
+  "model": "openai/gpt-6-luna-decisions",
+  "corpus_path": "datasets/qsn-tops-benchmark-v2/retrieval_corpus.jsonl",
+  "count": 10,
+  "total_input_tokens": 504691,
+  "total_output_tokens": 0,
+  "total_cost_usd": 0.0504691,
+  "items": {
+    "LMZ2186G3QMY": {
+      "spu": "LMZ2186G3QMY",
+      "summary_zh": "预期款式：T恤（宽松 · 一字领-船领 · 中袖-五分-七分袖/装袖 · 常规款 · 套头 · 弹力针织 · 不对称结构）",
+      "features": {
+        "garment_category": {
+          "value": "T恤",
+          "confidence": 0.55,
+          "probabilities": {
+            "T恤": 0.6,
+            "卫衣": 0.38,
+            "罩衫": 0.02,
+            "针织开衫": 0.0,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.0
+          }
+        },
+        "fit_silhouette": {
+          "value": "宽松",
+          "confidence": 0.67,
+          "probabilities": {
+            "紧身": 0.0,
+            "合体": 0.0,
+            "较宽松": 0.25,
+            "宽松": 0.75
+          }
+        },
+        "neckline_family": {
+          "value": "一字领-船领",
+          "confidence": 0.91,
+          "probabilities": {
+            "圆领": 0.01,
+            "V领": 0.01,
+            "方领": 0.0,
+            "U领": 0.0,
+            "一字领-船领": 0.92,
+            "半高领-高领": 0.0,
+            "翻领-POLO领-立领": 0.0,
+            "斜肩-不对称露肩领": 0.05,
+            "交叉领-荡领-心形领": 0.01,
+            "其他领型": 0.0
+          }
+        },
+        "sleeve_length": {
+          "value": "中袖-五分-七分袖",
+          "confidence": 0.64,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.71,
+            "长袖": 0.29,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 0.65,
+          "probabilities": {
+            "装袖": 0.72,
+            "落肩袖": 0.21,
+            "插肩袖": 0.01,
+            "连身袖": 0.06,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.93,
+          "probabilities": {
+            "短款": 0.05,
+            "常规款": 0.95,
+            "中长款-长款": 0.0
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 0.96,
+          "probabilities": {
+            "弹力针织": 0.97,
+            "针织毛衣": 0.02,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.01,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": true,
+          "probability": 0.95
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.09
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.99
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    },
+    "YHZ1502D6ZYW": {
+      "spu": "YHZ1502D6ZYW",
+      "summary_zh": "预期款式：T恤（紧身 · 半高领-高领 · 无袖/无袖 · 常规款 · 套头 · 弹力针织 · 独立领片/驳领）",
+      "features": {
+        "garment_category": {
+          "value": "T恤",
+          "confidence": 0.88,
+          "probabilities": {
+            "T恤": 0.89,
+            "卫衣": 0.01,
+            "罩衫": 0.06,
+            "针织开衫": 0.0,
+            "衬衫": 0.01,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.03
+          }
+        },
+        "fit_silhouette": {
+          "value": "紧身",
+          "confidence": 1.0,
+          "probabilities": {
+            "紧身": 1.0,
+            "合体": 0.0,
+            "较宽松": 0.0,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "半高领-高领",
+          "confidence": 1.0,
+          "probabilities": {
+            "圆领": 0.0,
+            "V领": 0.0,
+            "方领": 0.0,
+            "U领": 0.0,
+            "一字领-船领": 0.0,
+            "半高领-高领": 1.0,
+            "翻领-POLO领-立领": 0.0,
+            "斜肩-不对称露肩领": 0.0,
+            "交叉领-荡领-心形领": 0.0,
+            "其他领型": 0.0
+          }
+        },
+        "sleeve_length": {
+          "value": "无袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "无袖": 1.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.0,
+            "长袖": 0.0,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "无袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 0.0,
+            "落肩袖": 0.0,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 1.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.27,
+          "probabilities": {
+            "短款": 0.49,
+            "常规款": 0.51,
+            "中长款-长款": 0.0
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 1.0,
+          "probabilities": {
+            "弹力针织": 1.0,
+            "针织毛衣": 0.0,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_collar_piece": {
+          "value": true,
+          "probability": 0.95
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.18
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.99
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    },
+    "CNZ1151C5QYJ": {
+      "spu": "CNZ1151C5QYJ",
+      "summary_zh": "预期款式：T恤（紧身 · 圆领 · 短袖/装袖 · 短款 · 套头 · 弹力针织）",
+      "features": {
+        "garment_category": {
+          "value": "T恤",
+          "confidence": 0.99,
+          "probabilities": {
+            "T恤": 0.99,
+            "卫衣": 0.0,
+            "罩衫": 0.01,
+            "针织开衫": 0.0,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.0
+          }
+        },
+        "fit_silhouette": {
+          "value": "紧身",
+          "confidence": 1.0,
+          "probabilities": {
+            "紧身": 1.0,
+            "合体": 0.0,
+            "较宽松": 0.0,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "圆领",
+          "confidence": 0.96,
+          "probabilities": {
+            "圆领": 0.96,
+            "V领": 0.01,
+            "方领": 0.01,
+            "U领": 0.0,
+            "一字领-船领": 0.01,
+            "半高领-高领": 0.01,
+            "翻领-POLO领-立领": 0.0,
+            "斜肩-不对称露肩领": 0.0,
+            "交叉领-荡领-心形领": 0.0,
+            "其他领型": 0.0
+          }
+        },
+        "sleeve_length": {
+          "value": "短袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 1.0,
+            "中袖-五分-七分袖": 0.0,
+            "长袖": 0.0,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 1.0,
+            "落肩袖": 0.0,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "短款",
+          "confidence": 1.0,
+          "probabilities": {
+            "短款": 1.0,
+            "常规款": 0.0,
+            "中长款-长款": 0.0
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 1.0,
+          "probabilities": {
+            "弹力针织": 1.0,
+            "针织毛衣": 0.0,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.17
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 1.0
+        }
+      },
+      "input_tokens": 2473,
+      "output_tokens": 0,
+      "cost_usd": 0.0002473
+    },
+    "MYZ0829A5XYS": {
+      "spu": "MYZ0829A5XYS",
+      "summary_zh": "预期款式：罩衫（合体 · 翻领-POLO领-立领 · 长袖/装袖 · 常规款 · 套头 · 弹力针织 · 独立领片/驳领）",
+      "features": {
+        "garment_category": {
+          "value": "罩衫",
+          "confidence": 0.82,
+          "probabilities": {
+            "T恤": 0.09,
+            "卫衣": 0.01,
+            "罩衫": 0.84,
+            "针织开衫": 0.01,
+            "衬衫": 0.04,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.01
+          }
+        },
+        "fit_silhouette": {
+          "value": "合体",
+          "confidence": 0.89,
+          "probabilities": {
+            "紧身": 0.0,
+            "合体": 0.92,
+            "较宽松": 0.08,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "翻领-POLO领-立领",
+          "confidence": 1.0,
+          "probabilities": {
+            "圆领": 0.0,
+            "V领": 0.0,
+            "方领": 0.0,
+            "U领": 0.0,
+            "一字领-船领": 0.0,
+            "半高领-高领": 0.0,
+            "翻领-POLO领-立领": 1.0,
+            "斜肩-不对称露肩领": 0.0,
+            "交叉领-荡领-心形领": 0.0,
+            "其他领型": 0.0
+          }
+        },
+        "sleeve_length": {
+          "value": "长袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.0,
+            "长袖": 1.0,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 1.0,
+            "落肩袖": 0.0,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 1.0,
+          "probabilities": {
+            "短款": 0.0,
+            "常规款": 1.0,
+            "中长款-长款": 0.0
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 0.98,
+          "probabilities": {
+            "弹力针织": 0.98,
+            "针织毛衣": 0.0,
+            "梭织轻薄": 0.02,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_collar_piece": {
+          "value": true,
+          "probability": 0.98
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.12
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.99
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    },
+    "ZMZ0396G7SWL": {
+      "spu": "ZMZ0396G7SWL",
+      "summary_zh": "预期款式：罩衫（较宽松 · 交叉领-荡领-心形领 · 长袖/装袖 · 常规款 · 系带-裹身 · 梭织轻薄 · 独立领片/驳领）",
+      "features": {
+        "garment_category": {
+          "value": "罩衫",
+          "confidence": 0.99,
+          "probabilities": {
+            "T恤": 0.0,
+            "卫衣": 0.0,
+            "罩衫": 0.99,
+            "针织开衫": 0.01,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.0
+          }
+        },
+        "fit_silhouette": {
+          "value": "较宽松",
+          "confidence": 0.96,
+          "probabilities": {
+            "紧身": 0.0,
+            "合体": 0.03,
+            "较宽松": 0.97,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "交叉领-荡领-心形领",
+          "confidence": 0.42,
+          "probabilities": {
+            "圆领": 0.01,
+            "V领": 0.41,
+            "方领": 0.0,
+            "U领": 0.0,
+            "一字领-船领": 0.01,
+            "半高领-高领": 0.01,
+            "翻领-POLO领-立领": 0.05,
+            "斜肩-不对称露肩领": 0.01,
+            "交叉领-荡领-心形领": 0.48,
+            "其他领型": 0.02
+          }
+        },
+        "sleeve_length": {
+          "value": "长袖",
+          "confidence": 0.75,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.2,
+            "长袖": 0.8,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 1.0,
+            "落肩袖": 0.0,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.89,
+          "probabilities": {
+            "短款": 0.06,
+            "常规款": 0.93,
+            "中长款-长款": 0.01
+          }
+        },
+        "closure_type": {
+          "value": "系带-裹身",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 0.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 1.0
+          }
+        },
+        "fabric_family": {
+          "value": "梭织轻薄",
+          "confidence": 1.0,
+          "probabilities": {
+            "弹力针织": 0.0,
+            "针织毛衣": 0.0,
+            "梭织轻薄": 1.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.23
+        },
+        "needs_collar_piece": {
+          "value": true,
+          "probability": 0.91
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.19
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.99
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    },
+    "MYZ0694H1WJJ": {
+      "spu": "MYZ0694H1WJJ",
+      "summary_zh": "预期款式：罩衫（合体 · 圆领 · 长袖/装袖 · 常规款 · 套头 · 梭织轻薄 · 大身省道/分割塑形）",
+      "features": {
+        "garment_category": {
+          "value": "罩衫",
+          "confidence": 0.98,
+          "probabilities": {
+            "T恤": 0.01,
+            "卫衣": 0.0,
+            "罩衫": 0.98,
+            "针织开衫": 0.01,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.0
+          }
+        },
+        "fit_silhouette": {
+          "value": "合体",
+          "confidence": 0.84,
+          "probabilities": {
+            "紧身": 0.01,
+            "合体": 0.88,
+            "较宽松": 0.11,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "圆领",
+          "confidence": 0.89,
+          "probabilities": {
+            "圆领": 0.9,
+            "V领": 0.02,
+            "方领": 0.01,
+            "U领": 0.01,
+            "一字领-船领": 0.01,
+            "半高领-高领": 0.0,
+            "翻领-POLO领-立领": 0.0,
+            "斜肩-不对称露肩领": 0.0,
+            "交叉领-荡领-心形领": 0.04,
+            "其他领型": 0.01
+          }
+        },
+        "sleeve_length": {
+          "value": "长袖",
+          "confidence": 0.99,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.01,
+            "长袖": 0.99,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 1.0,
+            "落肩袖": 0.0,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.94,
+          "probabilities": {
+            "短款": 0.0,
+            "常规款": 0.96,
+            "中长款-长款": 0.04
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 0.85,
+          "probabilities": {
+            "套头": 0.89,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.11
+          }
+        },
+        "fabric_family": {
+          "value": "梭织轻薄",
+          "confidence": 0.74,
+          "probabilities": {
+            "弹力针织": 0.2,
+            "针织毛衣": 0.01,
+            "梭织轻薄": 0.79,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.4
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_bodice_shaping": {
+          "value": true,
+          "probability": 0.78
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.98
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    },
+    "FUZ1042J1YYT": {
+      "spu": "FUZ1042J1YYT",
+      "summary_zh": "预期款式：T恤（紧身 · U领 · 长袖/装袖 · 常规款 · 套头 · 弹力针织）",
+      "features": {
+        "garment_category": {
+          "value": "T恤",
+          "confidence": 0.85,
+          "probabilities": {
+            "T恤": 0.87,
+            "卫衣": 0.01,
+            "罩衫": 0.12,
+            "针织开衫": 0.0,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.0
+          }
+        },
+        "fit_silhouette": {
+          "value": "紧身",
+          "confidence": 1.0,
+          "probabilities": {
+            "紧身": 1.0,
+            "合体": 0.0,
+            "较宽松": 0.0,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "U领",
+          "confidence": 0.49,
+          "probabilities": {
+            "圆领": 0.04,
+            "V领": 0.05,
+            "方领": 0.08,
+            "U领": 0.54,
+            "一字领-船领": 0.02,
+            "半高领-高领": 0.01,
+            "翻领-POLO领-立领": 0.0,
+            "斜肩-不对称露肩领": 0.01,
+            "交叉领-荡领-心形领": 0.21,
+            "其他领型": 0.04
+          }
+        },
+        "sleeve_length": {
+          "value": "长袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.0,
+            "长袖": 1.0,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 1.0,
+            "落肩袖": 0.0,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.94,
+          "probabilities": {
+            "短款": 0.01,
+            "常规款": 0.96,
+            "中长款-长款": 0.03
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 1.0,
+          "probabilities": {
+            "弹力针织": 1.0,
+            "针织毛衣": 0.0,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.07
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.2
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.99
+        }
+      },
+      "input_tokens": 2473,
+      "output_tokens": 0,
+      "cost_usd": 0.0002473
+    },
+    "FUZ1130I9QFR": {
+      "spu": "FUZ1130I9QFR",
+      "summary_zh": "预期款式：针织开衫（紧身 · 交叉领-荡领-心形领 · 长袖/装袖 · 常规款 · 系带-裹身 · 弹力针织）",
+      "features": {
+        "garment_category": {
+          "value": "针织开衫",
+          "confidence": 0.36,
+          "probabilities": {
+            "T恤": 0.4,
+            "卫衣": 0.01,
+            "罩衫": 0.13,
+            "针织开衫": 0.43,
+            "衬衫": 0.01,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.02
+          }
+        },
+        "fit_silhouette": {
+          "value": "紧身",
+          "confidence": 1.0,
+          "probabilities": {
+            "紧身": 1.0,
+            "合体": 0.0,
+            "较宽松": 0.0,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "交叉领-荡领-心形领",
+          "confidence": 0.28,
+          "probabilities": {
+            "圆领": 0.01,
+            "V领": 0.27,
+            "方领": 0.0,
+            "U领": 0.0,
+            "一字领-船领": 0.31,
+            "半高领-高领": 0.0,
+            "翻领-POLO领-立领": 0.0,
+            "斜肩-不对称露肩领": 0.05,
+            "交叉领-荡领-心形领": 0.35,
+            "其他领型": 0.01
+          }
+        },
+        "sleeve_length": {
+          "value": "长袖",
+          "confidence": 0.99,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.01,
+            "长袖": 0.99,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "装袖",
+          "confidence": 0.99,
+          "probabilities": {
+            "装袖": 0.99,
+            "落肩袖": 0.01,
+            "插肩袖": 0.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.66,
+          "probabilities": {
+            "短款": 0.0,
+            "常规款": 0.77,
+            "中长款-长款": 0.23
+          }
+        },
+        "closure_type": {
+          "value": "系带-裹身",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 0.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 1.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 0.99,
+          "probabilities": {
+            "弹力针织": 0.99,
+            "针织毛衣": 0.01,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.16
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.17
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.98
+        }
+      },
+      "input_tokens": 2473,
+      "output_tokens": 0,
+      "cost_usd": 0.0002473
+    },
+    "GLZ2077J5CSY": {
+      "spu": "GLZ2077J5CSY",
+      "summary_zh": "预期款式：罩衫（宽松 · 一字领-船领 · 中袖-五分-七分袖/连身袖 · 常规款 · 套头 · 弹力针织）",
+      "features": {
+        "garment_category": {
+          "value": "罩衫",
+          "confidence": 0.85,
+          "probabilities": {
+            "T恤": 0.1,
+            "卫衣": 0.01,
+            "罩衫": 0.87,
+            "针织开衫": 0.01,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.01
+          }
+        },
+        "fit_silhouette": {
+          "value": "宽松",
+          "confidence": 0.97,
+          "probabilities": {
+            "紧身": 0.0,
+            "合体": 0.0,
+            "较宽松": 0.02,
+            "宽松": 0.98
+          }
+        },
+        "neckline_family": {
+          "value": "一字领-船领",
+          "confidence": 0.97,
+          "probabilities": {
+            "圆领": 0.02,
+            "V领": 0.0,
+            "方领": 0.0,
+            "U领": 0.0,
+            "一字领-船领": 0.97,
+            "半高领-高领": 0.0,
+            "翻领-POLO领-立领": 0.01,
+            "斜肩-不对称露肩领": 0.0,
+            "交叉领-荡领-心形领": 0.0,
+            "其他领型": 0.0
+          }
+        },
+        "sleeve_length": {
+          "value": "中袖-五分-七分袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 1.0,
+            "长袖": 0.0,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "连身袖",
+          "confidence": 0.95,
+          "probabilities": {
+            "装袖": 0.0,
+            "落肩袖": 0.04,
+            "插肩袖": 0.0,
+            "连身袖": 0.96,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.96,
+          "probabilities": {
+            "短款": 0.0,
+            "常规款": 0.97,
+            "中长款-长款": 0.03
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 0.99,
+          "probabilities": {
+            "弹力针织": 0.99,
+            "针织毛衣": 0.01,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.12
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.01
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.06
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.98
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    },
+    "MDA2196H8Y": {
+      "spu": "MDA2196H8Y",
+      "summary_zh": "预期款式：T恤（紧身 · 半高领-高领 · 中袖-五分-七分袖/插肩袖 · 常规款 · 套头 · 弹力针织）",
+      "features": {
+        "garment_category": {
+          "value": "T恤",
+          "confidence": 0.98,
+          "probabilities": {
+            "T恤": 0.98,
+            "卫衣": 0.01,
+            "罩衫": 0.01,
+            "针织开衫": 0.0,
+            "衬衫": 0.0,
+            "连衣裙": 0.0,
+            "外套": 0.0,
+            "下装": 0.0,
+            "其他": 0.0
+          }
+        },
+        "fit_silhouette": {
+          "value": "紧身",
+          "confidence": 1.0,
+          "probabilities": {
+            "紧身": 1.0,
+            "合体": 0.0,
+            "较宽松": 0.0,
+            "宽松": 0.0
+          }
+        },
+        "neckline_family": {
+          "value": "半高领-高领",
+          "confidence": 0.51,
+          "probabilities": {
+            "圆领": 0.36,
+            "V领": 0.01,
+            "方领": 0.0,
+            "U领": 0.01,
+            "一字领-船领": 0.02,
+            "半高领-高领": 0.56,
+            "翻领-POLO领-立领": 0.01,
+            "斜肩-不对称露肩领": 0.01,
+            "交叉领-荡领-心形领": 0.01,
+            "其他领型": 0.01
+          }
+        },
+        "sleeve_length": {
+          "value": "中袖-五分-七分袖",
+          "confidence": 0.95,
+          "probabilities": {
+            "无袖": 0.0,
+            "短袖": 0.0,
+            "中袖-五分-七分袖": 0.96,
+            "长袖": 0.04,
+            "不对称袖": 0.0
+          }
+        },
+        "sleeve_construction": {
+          "value": "插肩袖",
+          "confidence": 1.0,
+          "probabilities": {
+            "装袖": 0.0,
+            "落肩袖": 0.0,
+            "插肩袖": 1.0,
+            "连身袖": 0.0,
+            "无袖": 0.0
+          }
+        },
+        "garment_length": {
+          "value": "常规款",
+          "confidence": 0.8,
+          "probabilities": {
+            "短款": 0.13,
+            "常规款": 0.87,
+            "中长款-长款": 0.0
+          }
+        },
+        "closure_type": {
+          "value": "套头",
+          "confidence": 1.0,
+          "probabilities": {
+            "套头": 1.0,
+            "前门襟开衫-纽扣": 0.0,
+            "拉链": 0.0,
+            "系带-裹身": 0.0
+          }
+        },
+        "fabric_family": {
+          "value": "弹力针织",
+          "confidence": 1.0,
+          "probabilities": {
+            "弹力针织": 1.0,
+            "针织毛衣": 0.0,
+            "梭织轻薄": 0.0,
+            "厚重卫衣-毛圈": 0.0,
+            "硬挺外套-皮革": 0.0
+          }
+        }
+      },
+      "predicates": {
+        "is_asymmetric": {
+          "value": false,
+          "probability": 0.08
+        },
+        "needs_collar_piece": {
+          "value": false,
+          "probability": 0.05
+        },
+        "needs_bodice_shaping": {
+          "value": false,
+          "probability": 0.12
+        },
+        "in_tops_corpus_scope": {
+          "value": true,
+          "probability": 0.99
+        }
+      },
+      "input_tokens": 2545,
+      "output_tokens": 0,
+      "cost_usd": 0.0002545
+    }
+  },
+  "sample_bundle": "public_10_examples"
+}

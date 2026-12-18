@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>纸样详情 · 纸样搜</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <header class="results-header" style="padding-bottom: 12px;">
+    <div class="results-bar-row">
+      <a href="/" class="wordmark" aria-label="返回首页">
+        <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
+      </a>
+      <a href="/static/results.html" class="mini-btn">← 返回结果</a>
+      <div class="header-right">
+        <button type="button" class="mini-btn hidden" id="find-similar-btn">以这款再搜相似版</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="detail-shell">
+    <div class="detail-heading">
+      <h1 class="detail-spu" id="detail-spu">纸样详情</h1>
+      <p class="detail-sub" id="detail-sub" role="status">正在读取纸样…</p>
+    </div>
+
+    <section class="detail-comparison" id="detail-comparison" aria-label="版型对照"></section>
+
+    <div class="detail-grid hidden" id="detail-grid">
+      <div class="detail-rail">
+        <div>
+          <div class="rail-block-title">版型文件下载</div>
+          <div class="detail-dl-grid" id="detail-downloads"></div>
+        </div>
+
+        <div id="detail-deltas-wrap" class="hidden">
+          <div class="rail-block-title">参考改版点</div>
+          <div class="chip-wrap" id="detail-deltas"></div>
+        </div>
+
+        <div id="detail-expert-wrap" class="hidden">
+          <div class="rail-block-title">专家规范实证（V1.0 档案与纸样）</div>
+          <p class="expert-quant-line hidden" id="detail-expert-quant"></p>
+          <div class="chip-wrap" id="detail-expert"></div>
+        </div>
+
+        <div id="detail-risks-wrap" class="hidden">
+          <div class="rail-block-title">CLO3D 试版避坑</div>
+          <div class="chip-wrap" id="detail-risks"></div>
+        </div>
+
+        <div id="detail-pieces-wrap" class="hidden">
+          <div class="rail-block-title">裁片清单</div>
+          <div class="chip-wrap" id="detail-pieces"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="related-section hidden" id="related-section">
+      <h2 class="related-heading">更多相近版型</h2>
+      <div class="img-grid" id="related-grid"></div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/shared.js"></script>
+  <script src="/static/garment.js"></script>
+</body>
+</html>

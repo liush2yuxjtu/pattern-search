@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>检索结果 · 纸样搜</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <header class="results-header">
+    <div class="results-bar-row">
+      <a href="/" class="wordmark" aria-label="返回首页">
+        <span class="c1">纸</span><span class="c2">样</span><span class="c3">搜</span>
+      </a>
+
+      <form class="g-search-form" id="search-form">
+        <div class="g-pill" id="search-pill">
+          <div class="g-query-chip hidden" id="query-chip">
+            <img id="query-chip-img" alt="设计图" />
+            <button type="button" id="query-chip-clear" aria-label="清除图片">×</button>
+          </div>
+
+          <input
+            type="text"
+            id="query-text"
+            class="g-text-input"
+            placeholder="输入款式或工艺要求，或拖入设计图…"
+            autocomplete="off"
+          />
+
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
+          <button type="button" class="g-icon-btn lens-btn" id="lens-btn" title="上传设计图">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3.2"></circle>
+            </svg>
+          </button>
+          <button type="submit" class="g-icon-btn" id="search-btn" aria-label="搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="header-right">
+        <button type="button" class="mini-btn hidden" id="export-md-btn">导出试版单</button>
+      </div>
+    </div>
+
+    <div class="results-filters">
+      <section class="semantic-ribbon hidden" id="semantic-ribbon" aria-label="按版型特征筛选">
+        <div id="pinned-filters"></div>
+        <button type="button" class="feature-tag more-filters" id="more-filters"
+          aria-controls="filter-drawer" aria-expanded="false">更多筛选</button>
+      </section>
+      <div class="overflow-filters hidden" id="overflow-filters" role="group" aria-label="其余已选筛选"></div>
+      <section class="agent-hc-bar hidden" id="agent-hc-bar" aria-label="Agent 高置信返回标签"></section>
+      <div class="filter-drawer" id="filter-drawer" role="region" aria-label="更多筛选" aria-hidden="true" inert>
+        <div class="filter-drawer-inner">
+          <div class="feature-groups filter-drawer-scroll" id="filter-drawer-groups"></div>
+        </div>
+      </div>
+      <p class="feature-warning hidden" id="feature-warning" role="status">暂无直接匹配的参考版型，建议按工艺要求重新起版</p>
+    </div>
+
+    <div class="g-tabs-row">
+      <div class="g-tabs" id="view-tabs" role="group" aria-label="显示资料">
+        <button type="button" class="g-tab active" data-view="design" aria-pressed="true">设计图</button>
+        <button type="button" class="g-tab" data-view="finished" aria-pressed="false">车胚实拍</button>
+        <button type="button" class="g-tab" data-view="dxf" aria-pressed="false">DXF 纸样</button>
+      </div>
+      <button type="button" class="g-tab" id="visual-search-btn">仅看图重搜</button>
+      <div class="g-stats" id="g-stats" role="status"></div>
+    </div>
+  </header>
+
+  <!-- 主结果区 + 右侧预览栏 -->
+  <main class="results-workspace" id="workspace">
+    <div>
+      <div class="img-grid hidden" id="loading-grid">
+        <div class="skeleton-tile"></div>
+        <div class="skeleton-tile"></div>
+        <div class="skeleton-tile"></div>
+        <div class="skeleton-tile"></div>
+      </div>
+      <div class="img-grid" id="img-grid"></div>
+    </div>
+
+    <aside class="preview-panel hidden" id="preview-panel">
+      <div class="panel-head">
+        <span class="panel-spu" id="panel-spu"></span>
+        <button type="button" class="panel-close" id="panel-close" aria-label="关闭">×</button>
+      </div>
+      <div class="panel-stage" id="panel-stage"></div>
+      <div class="panel-body">
+        <div class="panel-tags" id="panel-tags"></div>
+        <div class="panel-actions" id="panel-actions"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/shared.js"></script>
+  <script src="/static/feature-icons.js"></script>
+  <script src="/static/results.js"></script>
+</body>
+</html>

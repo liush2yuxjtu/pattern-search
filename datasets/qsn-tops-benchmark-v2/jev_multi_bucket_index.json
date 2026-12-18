@@ -1,0 +1,1211 @@
+{
+  "schema_version": "2.0-multi-bucket-evolved",
+  "model": "openai/gpt-6-luna-decisions",
+  "evolver_llm_models": [
+    "openai/gpt-5.2",
+    "google/gemini-2.5-flash",
+    "google/gemini-2.5-pro"
+  ],
+  "converged_reason": "llm_converged_rename_finalized",
+  "rounds_executed": 3,
+  "corpus_path": "datasets/qsn-tops-benchmark-v2/retrieval_corpus.jsonl",
+  "count": 10,
+  "total_evolution_luna_calls": 597,
+  "total_evolution_luna_output_tokens": 0,
+  "total_evolution_luna_cost_usd": 0.254664,
+  "baseline_v1_metrics": {
+    "queries": 54,
+    "ndcg_at_24": 0.7401,
+    "recall_at_24_grade2": 0.3871,
+    "hit_at_24_grade3": 0.793,
+    "mrr_at_24": 0.853,
+    "unique_signatures": 142,
+    "schema_name": "v1_manual_8choice_4pred"
+  },
+  "final_metrics": {
+    "queries": 54,
+    "ndcg_at_24": 0.7097,
+    "recall_at_24_grade2": 0.3968,
+    "hit_at_24_grade3": 0.8177,
+    "mrr_at_24": 0.8489,
+    "total_buckets": 20,
+    "total_features": 5,
+    "dead_buckets": [],
+    "giant_buckets": [],
+    "redundant_pairs": [],
+    "uncovered_garments_count": 0,
+    "mean_entropy_bits": 0.718,
+    "mean_buckets_per_garment": 4.99,
+    "multi_bucket_garment_pct": 100.0,
+    "same_feature_multi_bucket_pct": 69.8,
+    "unique_signatures": 151
+  },
+  "features": [
+    {
+      "feature_id": "neckline",
+      "feature_name_zh": "领型结构",
+      "feature_weight": 3.2,
+      "allow_multiple_buckets": true,
+      "buckets": [
+        {
+          "bucket_id": "neck_raised",
+          "feature_id": "neckline",
+          "feature_name_zh": "领型结构",
+          "feature_weight": 3.2,
+          "bucket_name_zh": "高领堆领",
+          "definition_zh": "高领/半高/荡领",
+          "question_en_zh": "Does this top have a raised neck that wraps the neck by height or drape (turtleneck/mock neck/cowl/ruched neck)? Exclude stand collars that do not fold up and exclude flat crew/boat/V/square/sweetheart.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "neck_stand",
+          "feature_id": "neckline",
+          "feature_name_zh": "领型结构",
+          "feature_weight": 3.2,
+          "bucket_name_zh": "立领短领",
+          "definition_zh": "短立领不翻折",
+          "question_en_zh": "Does the top have a stand collar (small upright collar/mandarin-style) that does NOT fold down like a shirt collar, and is NOT a tall turtleneck/cowl? Include half-zip stand collars and short upright collars.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "neck_v_sweetheart",
+          "feature_id": "neckline",
+          "feature_name_zh": "领型结构",
+          "feature_weight": 3.2,
+          "bucket_name_zh": "V方心领",
+          "definition_zh": "V/方/心形领",
+          "question_en_zh": "Is the neckline primarily V-neck, square neck, or sweetheart at center front? Exclude raised necks, stand collars, and fold-down collared plackets.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "neck_round_boat",
+          "feature_id": "neckline",
+          "feature_name_zh": "领型结构",
+          "feature_weight": 3.2,
+          "bucket_name_zh": "圆船一字",
+          "definition_zh": "圆/船/一字领",
+          "question_en_zh": "Is the neckline a round/crew neck OR a wide horizontal boat/straight neckline (including bateau/one-line styles)? Exclude V/square/sweetheart, raised necks, stand collars, and fold-down collars.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "neck_collared_placket",
+          "feature_id": "neckline",
+          "feature_name_zh": "领型结构",
+          "feature_weight": 3.2,
+          "bucket_name_zh": "翻领门襟",
+          "definition_zh": "翻领+半/全门襟",
+          "question_en_zh": "Does the top have a fold-down collar (shirt/polo/lapel) usually combined with a placket? Exclude stand collars that don't fold.",
+          "threshold": 0.5
+        }
+      ]
+    },
+    {
+      "feature_id": "shoulder_sleeve",
+      "feature_name_zh": "袖型结构",
+      "feature_weight": 3.15,
+      "allow_multiple_buckets": true,
+      "buckets": [
+        {
+          "bucket_id": "sleeve_long",
+          "feature_id": "shoulder_sleeve",
+          "feature_name_zh": "袖型结构",
+          "feature_weight": 3.15,
+          "bucket_name_zh": "长袖",
+          "definition_zh": "袖长到腕",
+          "question_en_zh": "Do the sleeves reach the wrist (or longer)? Exclude 3/4, elbow-length, short sleeves, and sleeveless.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "sleeve_short_mid",
+          "feature_id": "shoulder_sleeve",
+          "feature_name_zh": "袖型结构",
+          "feature_weight": 3.15,
+          "bucket_name_zh": "短袖七分",
+          "definition_zh": "短袖/中袖/七分",
+          "question_en_zh": "Do the sleeves end between shoulder and below the elbow (short, elbow, 3/4, 6/7 sleeves)? Exclude full long sleeves and sleeveless.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "sleeve_sleeveless",
+          "feature_id": "shoulder_sleeve",
+          "feature_name_zh": "袖型结构",
+          "feature_weight": 3.15,
+          "bucket_name_zh": "无袖",
+          "definition_zh": "无袖片背心式",
+          "question_en_zh": "Is the garment sleeveless (no sleeve pieces), such as tank/cami/halter, including sleeveless mock/stand collars? Exclude cap sleeves.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "shoulder_cutout_off",
+          "feature_id": "shoulder_sleeve",
+          "feature_name_zh": "袖型结构",
+          "feature_weight": 3.15,
+          "bucket_name_zh": "露肩挖空",
+          "definition_zh": "一字/斜肩/开洞",
+          "question_en_zh": "Does the garment intentionally expose shoulders or include major cutouts (off-shoulder, one-shoulder, cold-shoulder, keyholes)?",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "sleeve_specialty",
+          "feature_id": "shoulder_sleeve",
+          "feature_name_zh": "袖型结构",
+          "feature_weight": 3.15,
+          "bucket_name_zh": "造型袖",
+          "definition_zh": "泡/灯笼/喇叭袖",
+          "question_en_zh": "Do the sleeves have an intentional silhouette (puff/lantern/bell/bishop/flare) rather than a basic straight/tapered sleeve?",
+          "threshold": 0.5
+        }
+      ]
+    },
+    {
+      "feature_id": "silhouette",
+      "feature_name_zh": "合体松量",
+      "feature_weight": 3.0,
+      "allow_multiple_buckets": true,
+      "buckets": [
+        {
+          "bucket_id": "fit_tight_stretch",
+          "feature_id": "silhouette",
+          "feature_name_zh": "合体松量",
+          "feature_weight": 3.0,
+          "bucket_name_zh": "贴身弹力",
+          "definition_zh": "负松量贴体",
+          "question_en_zh": "Is the top tight-fitting and body-hugging (often stretch knit, negative ease)? Exclude relaxed/loose fits.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "fit_loose",
+          "feature_id": "silhouette",
+          "feature_name_zh": "合体松量",
+          "feature_weight": 3.0,
+          "bucket_name_zh": "宽松版",
+          "definition_zh": "正松量明显",
+          "question_en_zh": "Is the top loose/relaxed/oversized with clear space from the body? Exclude tight fits.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "length_cropped",
+          "feature_id": "silhouette",
+          "feature_name_zh": "合体松量",
+          "feature_weight": 3.0,
+          "bucket_name_zh": "短款",
+          "definition_zh": "衣长到腰上",
+          "question_en_zh": "Is the top cropped (hem at or above natural waist), potentially showing midriff? Exclude regular-length tops.",
+          "threshold": 0.5
+        }
+      ]
+    },
+    {
+      "feature_id": "construction",
+      "feature_name_zh": "结构要点",
+      "feature_weight": 1.35,
+      "allow_multiple_buckets": true,
+      "buckets": [
+        {
+          "bucket_id": "design_asymmetric",
+          "feature_id": "construction",
+          "feature_name_zh": "结构要点",
+          "feature_weight": 1.35,
+          "bucket_name_zh": "不对称",
+          "definition_zh": "左右不对称",
+          "question_en_zh": "Is the garment structurally asymmetrical (one-shoulder, uneven hem, diagonal seams/wrap)? Exclude only asymmetrical prints.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "design_open_front",
+          "feature_id": "construction",
+          "feature_name_zh": "结构要点",
+          "feature_weight": 1.35,
+          "bucket_name_zh": "前开合",
+          "definition_zh": "前中可开",
+          "question_en_zh": "Can the front open (partially or fully) via buttons/zip/ties/hooks/wrap closure? Exclude purely decorative non-functional plackets.",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "design_faux_layer_panel",
+          "feature_id": "construction",
+          "feature_name_zh": "结构要点",
+          "feature_weight": 1.35,
+          "bucket_name_zh": "拼接假两",
+          "definition_zh": "拼片/假两件",
+          "question_en_zh": "Does the top feature major fabric/color panel splicing or a faux-layer (two-in-one) construction as a primary design element?",
+          "threshold": 0.5
+        }
+      ]
+    },
+    {
+      "feature_id": "details",
+      "feature_name_zh": "工艺细节",
+      "feature_weight": 1.15,
+      "allow_multiple_buckets": true,
+      "buckets": [
+        {
+          "bucket_id": "detail_ruched_twisted",
+          "feature_id": "details",
+          "feature_name_zh": "工艺细节",
+          "feature_weight": 1.15,
+          "bucket_name_zh": "抽褶扭结",
+          "definition_zh": "抽褶/扭结堆皱",
+          "question_en_zh": "Is there fabric manipulation such as ruching/gathering, twisting/knotting, or draped stacking creating 3D texture? Ignore minor ease-gathers only used for sleeve caps.",
+          "threshold": 0.55
+        },
+        {
+          "bucket_id": "detail_lace_ruffle",
+          "feature_id": "details",
+          "feature_name_zh": "工艺细节",
+          "feature_weight": 1.15,
+          "bucket_name_zh": "蕾丝荷叶",
+          "definition_zh": "蕾丝/荷叶边",
+          "question_en_zh": "Does the top prominently use lace fabric or ruffle/frill trims along edges or seams?",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "detail_wrap",
+          "feature_id": "details",
+          "feature_name_zh": "工艺细节",
+          "feature_weight": 1.15,
+          "bucket_name_zh": "裹身交叠",
+          "definition_zh": "前片交叠裹身",
+          "question_en_zh": "Does the front feature overlapping/crossing panels creating a wrap or surplice effect (fixed or functional)?",
+          "threshold": 0.5
+        },
+        {
+          "bucket_id": "detail_spliced_seam",
+          "feature_id": "details",
+          "feature_name_zh": "工艺细节",
+          "feature_weight": 1.15,
+          "bucket_name_zh": "分割线",
+          "definition_zh": "公主/斜弧分割",
+          "question_en_zh": "Are there prominent style seams (princess/curved/diagonal/yoke lines) beyond basic side/shoulder seams?",
+          "threshold": 0.5
+        }
+      ]
+    }
+  ],
+  "buckets": [
+    {
+      "bucket_id": "neck_raised",
+      "feature_id": "neckline",
+      "feature_name_zh": "领型结构",
+      "feature_weight": 3.2,
+      "bucket_name_zh": "高领堆领",
+      "definition_zh": "高领/半高/荡领",
+      "question_en_zh": "Does this top have a raised neck that wraps the neck by height or drape (turtleneck/mock neck/cowl/ruched neck)? Exclude stand collars that do not fold up and exclude flat crew/boat/V/square/sweetheart.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "neck_stand",
+      "feature_id": "neckline",
+      "feature_name_zh": "领型结构",
+      "feature_weight": 3.2,
+      "bucket_name_zh": "立领短领",
+      "definition_zh": "短立领不翻折",
+      "question_en_zh": "Does the top have a stand collar (small upright collar/mandarin-style) that does NOT fold down like a shirt collar, and is NOT a tall turtleneck/cowl? Include half-zip stand collars and short upright collars.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "neck_v_sweetheart",
+      "feature_id": "neckline",
+      "feature_name_zh": "领型结构",
+      "feature_weight": 3.2,
+      "bucket_name_zh": "V方心领",
+      "definition_zh": "V/方/心形领",
+      "question_en_zh": "Is the neckline primarily V-neck, square neck, or sweetheart at center front? Exclude raised necks, stand collars, and fold-down collared plackets.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "neck_round_boat",
+      "feature_id": "neckline",
+      "feature_name_zh": "领型结构",
+      "feature_weight": 3.2,
+      "bucket_name_zh": "圆船一字",
+      "definition_zh": "圆/船/一字领",
+      "question_en_zh": "Is the neckline a round/crew neck OR a wide horizontal boat/straight neckline (including bateau/one-line styles)? Exclude V/square/sweetheart, raised necks, stand collars, and fold-down collars.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "neck_collared_placket",
+      "feature_id": "neckline",
+      "feature_name_zh": "领型结构",
+      "feature_weight": 3.2,
+      "bucket_name_zh": "翻领门襟",
+      "definition_zh": "翻领+半/全门襟",
+      "question_en_zh": "Does the top have a fold-down collar (shirt/polo/lapel) usually combined with a placket? Exclude stand collars that don't fold.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "sleeve_long",
+      "feature_id": "shoulder_sleeve",
+      "feature_name_zh": "袖型结构",
+      "feature_weight": 3.15,
+      "bucket_name_zh": "长袖",
+      "definition_zh": "袖长到腕",
+      "question_en_zh": "Do the sleeves reach the wrist (or longer)? Exclude 3/4, elbow-length, short sleeves, and sleeveless.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "sleeve_short_mid",
+      "feature_id": "shoulder_sleeve",
+      "feature_name_zh": "袖型结构",
+      "feature_weight": 3.15,
+      "bucket_name_zh": "短袖七分",
+      "definition_zh": "短袖/中袖/七分",
+      "question_en_zh": "Do the sleeves end between shoulder and below the elbow (short, elbow, 3/4, 6/7 sleeves)? Exclude full long sleeves and sleeveless.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "sleeve_sleeveless",
+      "feature_id": "shoulder_sleeve",
+      "feature_name_zh": "袖型结构",
+      "feature_weight": 3.15,
+      "bucket_name_zh": "无袖",
+      "definition_zh": "无袖片背心式",
+      "question_en_zh": "Is the garment sleeveless (no sleeve pieces), such as tank/cami/halter, including sleeveless mock/stand collars? Exclude cap sleeves.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "shoulder_cutout_off",
+      "feature_id": "shoulder_sleeve",
+      "feature_name_zh": "袖型结构",
+      "feature_weight": 3.15,
+      "bucket_name_zh": "露肩挖空",
+      "definition_zh": "一字/斜肩/开洞",
+      "question_en_zh": "Does the garment intentionally expose shoulders or include major cutouts (off-shoulder, one-shoulder, cold-shoulder, keyholes)?",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "sleeve_specialty",
+      "feature_id": "shoulder_sleeve",
+      "feature_name_zh": "袖型结构",
+      "feature_weight": 3.15,
+      "bucket_name_zh": "造型袖",
+      "definition_zh": "泡/灯笼/喇叭袖",
+      "question_en_zh": "Do the sleeves have an intentional silhouette (puff/lantern/bell/bishop/flare) rather than a basic straight/tapered sleeve?",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "fit_tight_stretch",
+      "feature_id": "silhouette",
+      "feature_name_zh": "合体松量",
+      "feature_weight": 3.0,
+      "bucket_name_zh": "贴身弹力",
+      "definition_zh": "负松量贴体",
+      "question_en_zh": "Is the top tight-fitting and body-hugging (often stretch knit, negative ease)? Exclude relaxed/loose fits.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "fit_loose",
+      "feature_id": "silhouette",
+      "feature_name_zh": "合体松量",
+      "feature_weight": 3.0,
+      "bucket_name_zh": "宽松版",
+      "definition_zh": "正松量明显",
+      "question_en_zh": "Is the top loose/relaxed/oversized with clear space from the body? Exclude tight fits.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "length_cropped",
+      "feature_id": "silhouette",
+      "feature_name_zh": "合体松量",
+      "feature_weight": 3.0,
+      "bucket_name_zh": "短款",
+      "definition_zh": "衣长到腰上",
+      "question_en_zh": "Is the top cropped (hem at or above natural waist), potentially showing midriff? Exclude regular-length tops.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "design_asymmetric",
+      "feature_id": "construction",
+      "feature_name_zh": "结构要点",
+      "feature_weight": 1.35,
+      "bucket_name_zh": "不对称",
+      "definition_zh": "左右不对称",
+      "question_en_zh": "Is the garment structurally asymmetrical (one-shoulder, uneven hem, diagonal seams/wrap)? Exclude only asymmetrical prints.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "design_open_front",
+      "feature_id": "construction",
+      "feature_name_zh": "结构要点",
+      "feature_weight": 1.35,
+      "bucket_name_zh": "前开合",
+      "definition_zh": "前中可开",
+      "question_en_zh": "Can the front open (partially or fully) via buttons/zip/ties/hooks/wrap closure? Exclude purely decorative non-functional plackets.",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "design_faux_layer_panel",
+      "feature_id": "construction",
+      "feature_name_zh": "结构要点",
+      "feature_weight": 1.35,
+      "bucket_name_zh": "拼接假两",
+      "definition_zh": "拼片/假两件",
+      "question_en_zh": "Does the top feature major fabric/color panel splicing or a faux-layer (two-in-one) construction as a primary design element?",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "detail_ruched_twisted",
+      "feature_id": "details",
+      "feature_name_zh": "工艺细节",
+      "feature_weight": 1.15,
+      "bucket_name_zh": "抽褶扭结",
+      "definition_zh": "抽褶/扭结堆皱",
+      "question_en_zh": "Is there fabric manipulation such as ruching/gathering, twisting/knotting, or draped stacking creating 3D texture? Ignore minor ease-gathers only used for sleeve caps.",
+      "threshold": 0.55
+    },
+    {
+      "bucket_id": "detail_lace_ruffle",
+      "feature_id": "details",
+      "feature_name_zh": "工艺细节",
+      "feature_weight": 1.15,
+      "bucket_name_zh": "蕾丝荷叶",
+      "definition_zh": "蕾丝/荷叶边",
+      "question_en_zh": "Does the top prominently use lace fabric or ruffle/frill trims along edges or seams?",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "detail_wrap",
+      "feature_id": "details",
+      "feature_name_zh": "工艺细节",
+      "feature_weight": 1.15,
+      "bucket_name_zh": "裹身交叠",
+      "definition_zh": "前片交叠裹身",
+      "question_en_zh": "Does the front feature overlapping/crossing panels creating a wrap or surplice effect (fixed or functional)?",
+      "threshold": 0.5
+    },
+    {
+      "bucket_id": "detail_spliced_seam",
+      "feature_id": "details",
+      "feature_name_zh": "工艺细节",
+      "feature_weight": 1.15,
+      "bucket_name_zh": "分割线",
+      "definition_zh": "公主/斜弧分割",
+      "question_en_zh": "Are there prominent style seams (princess/curved/diagonal/yoke lines) beyond basic side/shoulder seams?",
+      "threshold": 0.5
+    }
+  ],
+  "bucket_weights": {
+    "neck_raised": 2.8401,
+    "neck_stand": 2.0529,
+    "neck_v_sweetheart": 2.8261,
+    "neck_round_boat": 2.7697,
+    "neck_collared_placket": 2.1188,
+    "sleeve_long": 2.442,
+    "sleeve_short_mid": 2.7554,
+    "sleeve_sleeveless": 1.7556,
+    "shoulder_cutout_off": 2.6889,
+    "sleeve_specialty": 2.7984,
+    "fit_tight_stretch": 2.3558,
+    "fit_loose": 2.6242,
+    "length_cropped": 2.0999,
+    "design_asymmetric": 1.1982,
+    "design_open_front": 1.0617,
+    "design_faux_layer_panel": 1.0124,
+    "detail_ruched_twisted": 0.967,
+    "detail_lace_ruffle": 0.9044,
+    "detail_wrap": 0.9347,
+    "detail_spliced_seam": 0.9123
+  },
+  "bucket_counts": {
+    "neck_raised": 2,
+    "neck_stand": 1,
+    "neck_v_sweetheart": 2,
+    "neck_round_boat": 4,
+    "neck_collared_placket": 1,
+    "sleeve_long": 5,
+    "sleeve_short_mid": 3,
+    "sleeve_sleeveless": 1,
+    "shoulder_cutout_off": 2,
+    "sleeve_specialty": 3,
+    "fit_tight_stretch": 6,
+    "fit_loose": 3,
+    "length_cropped": 1,
+    "design_asymmetric": 4,
+    "design_open_front": 2,
+    "design_faux_layer_panel": 0,
+    "detail_ruched_twisted": 5,
+    "detail_lace_ruffle": 2,
+    "detail_wrap": 4,
+    "detail_spliced_seam": 2
+  },
+  "rename_changelog": [
+    {
+      "old_name": "领口结构",
+      "new_name": "领型结构",
+      "reason_zh": "落桶以高领/立领/翻领等“领型”划分，更贴近版师口径"
+    },
+    {
+      "old_name": "高领堆领",
+      "new_name": "高领堆领",
+      "reason_zh": "桶内含高领/半高/荡领/堆堆领，现名已准确，保留"
+    },
+    {
+      "old_name": "小立领",
+      "new_name": "立领短领",
+      "reason_zh": "桶内多为不翻折立领/短立领(含半开襟立领)，强调“短立”更贴合样衣与纸样"
+    },
+    {
+      "old_name": "圆/船/一字",
+      "new_name": "圆船一字",
+      "reason_zh": "桶内覆盖圆领/船领/一字领/斜肩领归入此类，去符号更像工艺单用语"
+    },
+    {
+      "old_name": "袖肩结构",
+      "new_name": "袖型结构",
+      "reason_zh": "该组实际以袖长/无袖/造型袖/露肩为主轴，命名聚焦袖型"
+    },
+    {
+      "old_name": "短/七分",
+      "new_name": "短袖七分",
+      "reason_zh": "桶内为短袖/中袖/七分袖，现名补全更直观"
+    },
+    {
+      "old_name": "松量廓形",
+      "new_name": "合体松量",
+      "reason_zh": "桶内核心是贴身弹力vs宽松与短款长度，版师更常用“合体/松量”描述"
+    },
+    {
+      "old_name": "宽松廓",
+      "new_name": "宽松版",
+      "reason_zh": "桶内多为宽松/休闲廓形上衣，“宽松版”更口语化且不误解为夸张廓形"
+    },
+    {
+      "old_name": "结构设计",
+      "new_name": "结构要点",
+      "reason_zh": "该组是开合/不对称/拼接假两等结构点，版师常称“结构要点”"
+    },
+    {
+      "old_name": "结构分割",
+      "new_name": "分割线",
+      "reason_zh": "桶内实际为公主线/斜分割/育克等样板分割线，直接命名更准"
+    }
+  ],
+  "history": [
+    {
+      "round": 1,
+      "features_count": 5,
+      "buckets_count": 18,
+      "dead_buckets": [],
+      "giant_buckets": [],
+      "redundant_pairs": 0,
+      "uncovered": 0,
+      "mean_entropy_bits": 0.736,
+      "mean_buckets_per_garment": 4.45,
+      "multi_bucket_garment_pct": 100.0,
+      "same_feature_multi_bucket_pct": 58.8,
+      "unique_signatures": 157,
+      "ndcg_at_24": 0.6685,
+      "recall_at_24_grade2": 0.3414,
+      "hit_at_24_grade3": 0.6593,
+      "mrr_at_24": 0.8393,
+      "luna_cost_usd": 0.1095596,
+      "luna_calls": 199,
+      "luna_output_tokens": 0,
+      "feature_names_zh": [
+        "领型结构",
+        "肩袖结构",
+        "版型廓形",
+        "结构设计",
+        "表面工艺"
+      ],
+      "bucket_names_zh": [
+        "半高领/高领/立领",
+        "V领/心形领",
+        "圆领/船领",
+        "翻领/Polo领",
+        "长袖",
+        "短袖/中袖",
+        "露肩/挖空",
+        "特殊袖型(灯笼袖/喇叭袖)",
+        "修身弹力",
+        "宽松版型",
+        "短款/露脐",
+        "不对称设计",
+        "开襟/系带/拉链",
+        "假两件/拼接",
+        "抽褶/扭转/堆叠",
+        "蕾丝/荷叶边/木耳边",
+        "交叉/裹身",
+        "分割线/公主线"
+      ]
+    },
+    {
+      "round": 2,
+      "features_count": 5,
+      "buckets_count": 19,
+      "dead_buckets": [],
+      "giant_buckets": [],
+      "redundant_pairs": 0,
+      "uncovered": 0,
+      "mean_entropy_bits": 0.73,
+      "mean_buckets_per_garment": 4.8,
+      "multi_bucket_garment_pct": 99.0,
+      "same_feature_multi_bucket_pct": 64.3,
+      "unique_signatures": 160,
+      "ndcg_at_24": 0.6938,
+      "recall_at_24_grade2": 0.3579,
+      "hit_at_24_grade3": 0.7316,
+      "mrr_at_24": 0.8213,
+      "luna_cost_usd": 0.0697192,
+      "luna_calls": 199,
+      "luna_output_tokens": 0,
+      "feature_names_zh": [
+        "领口版型",
+        "袖型长度",
+        "合体松量",
+        "结构要点",
+        "褶饰线条"
+      ],
+      "bucket_names_zh": [
+        "高立领",
+        "V心方领",
+        "圆船领",
+        "翻领门襟",
+        "长袖",
+        "短中袖",
+        "无袖",
+        "露肩挖空",
+        "廓形袖",
+        "紧身弹力",
+        "宽松",
+        "短款",
+        "不对称",
+        "可开合",
+        "拼接假两",
+        "抽褶扭结",
+        "蕾丝荷叶",
+        "交叠裹身",
+        "造型分割"
+      ]
+    },
+    {
+      "round": 3,
+      "features_count": 5,
+      "buckets_count": 20,
+      "dead_buckets": [],
+      "giant_buckets": [],
+      "redundant_pairs": 0,
+      "uncovered": 0,
+      "mean_entropy_bits": 0.718,
+      "mean_buckets_per_garment": 4.99,
+      "multi_bucket_garment_pct": 100.0,
+      "same_feature_multi_bucket_pct": 69.8,
+      "unique_signatures": 151,
+      "ndcg_at_24": 0.707,
+      "recall_at_24_grade2": 0.3902,
+      "hit_at_24_grade3": 0.8346,
+      "mrr_at_24": 0.8441,
+      "luna_cost_usd": 0.0753854,
+      "luna_calls": 199,
+      "luna_output_tokens": 0,
+      "feature_names_zh": [
+        "领口结构",
+        "袖肩结构",
+        "松量廓形",
+        "结构设计",
+        "表面细节"
+      ],
+      "bucket_names_zh": [
+        "高领堆领",
+        "小立领",
+        "V/方/心",
+        "圆/船/一字",
+        "翻领门襟",
+        "长袖",
+        "短/七分",
+        "无袖",
+        "露肩挖空",
+        "造型袖",
+        "贴身弹力",
+        "宽松廓",
+        "短上衣",
+        "不对称",
+        "门襟开合",
+        "拼接假两",
+        "抽褶扭结",
+        "蕾丝荷叶",
+        "裹叠交叉",
+        "结构分割"
+      ]
+    }
+  ],
+  "items": {
+    "LMZ2186G3QMY": {
+      "spu": "LMZ2186G3QMY",
+      "probs": {
+        "neck_raised": 0.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 1.0,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.66,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.99,
+        "sleeve_specialty": 0.13,
+        "fit_tight_stretch": 0.01,
+        "fit_loose": 0.98,
+        "length_cropped": 0.02,
+        "design_asymmetric": 0.67,
+        "design_open_front": 0.02,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.63,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.0,
+        "detail_spliced_seam": 0.05
+      },
+      "buckets": [
+        "neck_round_boat",
+        "sleeve_long",
+        "shoulder_cutout_off",
+        "fit_loose",
+        "design_asymmetric",
+        "detail_ruched_twisted"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_round_boat"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_long",
+          "shoulder_cutout_off"
+        ],
+        "silhouette": [
+          "fit_loose"
+        ],
+        "construction": [
+          "design_asymmetric"
+        ],
+        "details": [
+          "detail_ruched_twisted"
+        ]
+      }
+    },
+    "YHZ1502D6ZYW": {
+      "spu": "YHZ1502D6ZYW",
+      "probs": {
+        "neck_raised": 1.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.0,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.0,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 1.0,
+        "shoulder_cutout_off": 0.0,
+        "sleeve_specialty": 0.0,
+        "fit_tight_stretch": 0.98,
+        "fit_loose": 0.0,
+        "length_cropped": 0.0,
+        "design_asymmetric": 0.0,
+        "design_open_front": 0.05,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.0,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.0,
+        "detail_spliced_seam": 0.05
+      },
+      "buckets": [
+        "neck_raised",
+        "sleeve_sleeveless",
+        "fit_tight_stretch"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_raised"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_sleeveless"
+        ],
+        "silhouette": [
+          "fit_tight_stretch"
+        ]
+      }
+    },
+    "CNZ1151C5QYJ": {
+      "spu": "CNZ1151C5QYJ",
+      "probs": {
+        "neck_raised": 0.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.99,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.0,
+        "sleeve_short_mid": 1.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.0,
+        "sleeve_specialty": 0.05,
+        "fit_tight_stretch": 0.98,
+        "fit_loose": 0.0,
+        "length_cropped": 1.0,
+        "design_asymmetric": 0.92,
+        "design_open_front": 0.04,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.03,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.53,
+        "detail_spliced_seam": 0.08
+      },
+      "buckets": [
+        "neck_round_boat",
+        "sleeve_short_mid",
+        "fit_tight_stretch",
+        "length_cropped",
+        "design_asymmetric",
+        "detail_wrap"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_round_boat"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_short_mid"
+        ],
+        "silhouette": [
+          "fit_tight_stretch",
+          "length_cropped"
+        ],
+        "construction": [
+          "design_asymmetric"
+        ],
+        "details": [
+          "detail_wrap"
+        ]
+      }
+    },
+    "MYZ0829A5XYS": {
+      "spu": "MYZ0829A5XYS",
+      "probs": {
+        "neck_raised": 0.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.0,
+        "neck_collared_placket": 1.0,
+        "sleeve_long": 1.0,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.01,
+        "sleeve_specialty": 0.03,
+        "fit_tight_stretch": 0.79,
+        "fit_loose": 0.01,
+        "length_cropped": 0.0,
+        "design_asymmetric": 0.0,
+        "design_open_front": 0.05,
+        "design_faux_layer_panel": 0.01,
+        "detail_ruched_twisted": 0.0,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.0,
+        "detail_spliced_seam": 0.03
+      },
+      "buckets": [
+        "neck_collared_placket",
+        "sleeve_long",
+        "fit_tight_stretch"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_collared_placket"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_long"
+        ],
+        "silhouette": [
+          "fit_tight_stretch"
+        ]
+      }
+    },
+    "ZMZ0396G7SWL": {
+      "spu": "ZMZ0396G7SWL",
+      "probs": {
+        "neck_raised": 0.01,
+        "neck_stand": 0.09,
+        "neck_v_sweetheart": 0.96,
+        "neck_round_boat": 0.0,
+        "neck_collared_placket": 0.01,
+        "sleeve_long": 0.06,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.0,
+        "sleeve_specialty": 0.94,
+        "fit_tight_stretch": 0.01,
+        "fit_loose": 0.94,
+        "length_cropped": 0.03,
+        "design_asymmetric": 0.51,
+        "design_open_front": 0.94,
+        "design_faux_layer_panel": 0.06,
+        "detail_ruched_twisted": 0.98,
+        "detail_lace_ruffle": 0.99,
+        "detail_wrap": 0.98,
+        "detail_spliced_seam": 0.12
+      },
+      "buckets": [
+        "neck_v_sweetheart",
+        "sleeve_specialty",
+        "fit_loose",
+        "design_asymmetric",
+        "design_open_front",
+        "detail_ruched_twisted",
+        "detail_lace_ruffle",
+        "detail_wrap"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_v_sweetheart"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_specialty"
+        ],
+        "silhouette": [
+          "fit_loose"
+        ],
+        "construction": [
+          "design_asymmetric",
+          "design_open_front"
+        ],
+        "details": [
+          "detail_ruched_twisted",
+          "detail_lace_ruffle",
+          "detail_wrap"
+        ]
+      }
+    },
+    "MYZ0694H1WJJ": {
+      "spu": "MYZ0694H1WJJ",
+      "probs": {
+        "neck_raised": 0.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.95,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.97,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.0,
+        "sleeve_specialty": 0.06,
+        "fit_tight_stretch": 0.21,
+        "fit_loose": 0.06,
+        "length_cropped": 0.0,
+        "design_asymmetric": 0.96,
+        "design_open_front": 0.05,
+        "design_faux_layer_panel": 0.14,
+        "detail_ruched_twisted": 0.96,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.98,
+        "detail_spliced_seam": 0.98
+      },
+      "buckets": [
+        "neck_round_boat",
+        "sleeve_long",
+        "design_asymmetric",
+        "detail_ruched_twisted",
+        "detail_wrap",
+        "detail_spliced_seam"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_round_boat"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_long"
+        ],
+        "construction": [
+          "design_asymmetric"
+        ],
+        "details": [
+          "detail_ruched_twisted",
+          "detail_wrap",
+          "detail_spliced_seam"
+        ]
+      }
+    },
+    "FUZ1042J1YYT": {
+      "spu": "FUZ1042J1YYT",
+      "probs": {
+        "neck_raised": 0.01,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.0,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.98,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.0,
+        "sleeve_specialty": 0.1,
+        "fit_tight_stretch": 0.99,
+        "fit_loose": 0.0,
+        "length_cropped": 0.01,
+        "design_asymmetric": 0.05,
+        "design_open_front": 0.05,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.99,
+        "detail_lace_ruffle": 0.97,
+        "detail_wrap": 0.08,
+        "detail_spliced_seam": 0.07
+      },
+      "buckets": [
+        "sleeve_long",
+        "fit_tight_stretch",
+        "detail_ruched_twisted",
+        "detail_lace_ruffle"
+      ],
+      "by_feature": {
+        "shoulder_sleeve": [
+          "sleeve_long"
+        ],
+        "silhouette": [
+          "fit_tight_stretch"
+        ],
+        "details": [
+          "detail_ruched_twisted",
+          "detail_lace_ruffle"
+        ]
+      }
+    },
+    "FUZ1130I9QFR": {
+      "spu": "FUZ1130I9QFR",
+      "probs": {
+        "neck_raised": 0.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.96,
+        "neck_round_boat": 0.0,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 1.0,
+        "sleeve_short_mid": 0.0,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 1.0,
+        "sleeve_specialty": 0.98,
+        "fit_tight_stretch": 0.96,
+        "fit_loose": 0.03,
+        "length_cropped": 0.0,
+        "design_asymmetric": 0.18,
+        "design_open_front": 0.94,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.96,
+        "detail_lace_ruffle": 0.05,
+        "detail_wrap": 0.97,
+        "detail_spliced_seam": 0.15
+      },
+      "buckets": [
+        "neck_v_sweetheart",
+        "sleeve_long",
+        "shoulder_cutout_off",
+        "sleeve_specialty",
+        "fit_tight_stretch",
+        "design_open_front",
+        "detail_ruched_twisted",
+        "detail_wrap"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_v_sweetheart"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_long",
+          "shoulder_cutout_off",
+          "sleeve_specialty"
+        ],
+        "silhouette": [
+          "fit_tight_stretch"
+        ],
+        "construction": [
+          "design_open_front"
+        ],
+        "details": [
+          "detail_ruched_twisted",
+          "detail_wrap"
+        ]
+      }
+    },
+    "GLZ2077J5CSY": {
+      "spu": "GLZ2077J5CSY",
+      "probs": {
+        "neck_raised": 0.0,
+        "neck_stand": 0.0,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.99,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.02,
+        "sleeve_short_mid": 0.86,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.1,
+        "sleeve_specialty": 0.84,
+        "fit_tight_stretch": 0.0,
+        "fit_loose": 1.0,
+        "length_cropped": 0.0,
+        "design_asymmetric": 0.11,
+        "design_open_front": 0.04,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.14,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.05,
+        "detail_spliced_seam": 0.05
+      },
+      "buckets": [
+        "neck_round_boat",
+        "sleeve_short_mid",
+        "sleeve_specialty",
+        "fit_loose"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_round_boat"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_short_mid",
+          "sleeve_specialty"
+        ],
+        "silhouette": [
+          "fit_loose"
+        ]
+      }
+    },
+    "MDA2196H8Y": {
+      "spu": "MDA2196H8Y",
+      "probs": {
+        "neck_raised": 0.95,
+        "neck_stand": 0.95,
+        "neck_v_sweetheart": 0.0,
+        "neck_round_boat": 0.0,
+        "neck_collared_placket": 0.0,
+        "sleeve_long": 0.0,
+        "sleeve_short_mid": 0.95,
+        "sleeve_sleeveless": 0.0,
+        "shoulder_cutout_off": 0.0,
+        "sleeve_specialty": 0.05,
+        "fit_tight_stretch": 0.98,
+        "fit_loose": 0.0,
+        "length_cropped": 0.0,
+        "design_asymmetric": 0.09,
+        "design_open_front": 0.06,
+        "design_faux_layer_panel": 0.05,
+        "detail_ruched_twisted": 0.22,
+        "detail_lace_ruffle": 0.0,
+        "detail_wrap": 0.0,
+        "detail_spliced_seam": 0.8
+      },
+      "buckets": [
+        "neck_raised",
+        "neck_stand",
+        "sleeve_short_mid",
+        "fit_tight_stretch",
+        "detail_spliced_seam"
+      ],
+      "by_feature": {
+        "neckline": [
+          "neck_raised",
+          "neck_stand"
+        ],
+        "shoulder_sleeve": [
+          "sleeve_short_mid"
+        ],
+        "silhouette": [
+          "fit_tight_stretch"
+        ],
+        "details": [
+          "detail_spliced_seam"
+        ]
+      }
+    }
+  },
+  "sample_bundle": "public_10_examples"
+}

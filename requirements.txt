@@ -1,0 +1,5 @@
+# Pattern Search (纸样搜) runtime dependencies
+# Core server, AAMA DXF drafting renderer, and offline tag filtering use Python 3.10+ stdlib.
+# Pillow is used for thumbnail/image encoding on live image queries; requests enables HTTP pooling.
+Pillow>=10.0.0
+requests>=2.31.0
