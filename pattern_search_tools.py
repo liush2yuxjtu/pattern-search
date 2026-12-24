@@ -529,7 +529,7 @@ def tool_search_by_reference(args: Dict[str, Any]) -> Dict[str, Any]:
             query_image_path=Path(resolved_img) if resolved_img else None,
             query_spu=spu if not resolved_img else None,
             exclude_query_spu=exclude_self,
-            track="track_a_visual" if mode == "visual" else "track_b_hybrid",
+            track="track_a_visual_gt" if mode == "visual" else "track_b_hybrid",
             group_size=8,
             advance_top_m=2,
             top_k=top_k,
